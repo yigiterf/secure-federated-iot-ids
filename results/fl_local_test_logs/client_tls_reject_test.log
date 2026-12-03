@@ -1,0 +1,50 @@
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_numpy_client() is deprecated. 
+	Instead, use `flwr.client.start_client()` by ensuring you first call the `.to_client()` method as shown below: 
+	flwr.client.start_client(
+		server_address='<IP>:<PORT>',
+		client=FlowerClient().to_client(), # <-- where FlowerClient is of type flwr.client.NumPyClient object
+	)
+	Using `start_numpy_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.client.start_client() is deprecated.
+	Instead, use the `flower-supernode` CLI command to start a SuperNode as shown below:
+
+		$ flower-supernode --insecure --superlink='<IP>:<PORT>'
+
+	To view all available options, run:
+
+		$ flower-supernode --help
+
+	Using `start_client()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/nos/Masaüstü/がっこう/Bilgi Güvenliğinin Temelleri/DonemOdevi/src/fl_client.py", line 107, in <module>
+    fl.client.start_numpy_client(
+  File "/home/nos/Masaüstü/がっこう/Bilgi Güvenliğinin Temelleri/DonemOdevi/.venv/lib/python3.12/site-packages/flwr/compat/client/app.py", line 623, in start_numpy_client
+    start_client(
+  File "/home/nos/Masaüstü/がっこう/Bilgi Güvenliğinin Temelleri/DonemOdevi/.venv/lib/python3.12/site-packages/flwr/compat/client/app.py", line 187, in start_client
+    start_client_internal(
+  File "/home/nos/Masaüstü/がっこう/Bilgi Güvenliğinin Temelleri/DonemOdevi/.venv/lib/python3.12/site-packages/flwr/compat/client/app.py", line 394, in start_client_internal
+    message = receive()
+              ^^^^^^^^^
+  File "/home/nos/Masaüstü/がっこう/Bilgi Güvenliğinin Temelleri/DonemOdevi/.venv/lib/python3.12/site-packages/flwr/compat/client/grpc_client/connection.py", line 138, in receive
+    proto = next(server_message_iterator)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/nos/Masaüstü/がっこう/Bilgi Güvenliğinin Temelleri/DonemOdevi/.venv/lib/python3.12/site-packages/grpc/_channel.py", line 547, in __next__
+    return self._next()
+           ^^^^^^^^^^^^
+  File "/home/nos/Masaüstü/がっこう/Bilgi Güvenliğinin Temelleri/DonemOdevi/.venv/lib/python3.12/site-packages/grpc/_channel.py", line 965, in _next
+    raise self
+grpc._channel._MultiThreadedRendezvous: <_MultiThreadedRendezvous of RPC that terminated with:
+	status = StatusCode.UNAVAILABLE
+	details = "failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:8443: Tls handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate: OK"
+	debug_error_string = "UNAVAILABLE:failed to connect to all addresses; last error: UNKNOWN: ipv4:127.0.0.1:8443: Tls handshake failed (TSI_PROTOCOL_FAILURE): SSL_ERROR_SSL: error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED: unable to get local issuer certificate: OK"
+>
