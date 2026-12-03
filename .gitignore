@@ -1,0 +1,33 @@
+# Ödev belgesinin kendisi - GitHub'a kesinlikle yüklenmeyecek
+Odev.odt
+
+# Kişisel çalışma notları / öğrenme amaçlı açıklamalar - teslim/repoya dahil değil
+notes/
+
+# Gizli anahtarlar - asla paylaşılmayacak (ca.key, server.key, istemci özel anahtarları)
+*.key
+certs/*_private.pem
+auth/*_private.pem
+
+# Not: ca.pem / server.pem gibi herkese AÇIK sertifikalar bilerek ignore edilmiyor,
+# çünkü hem kimlik doğrulama/TLS kanıtı için teslimatta gerekiyorlar hem de gizli bilgi içermiyorlar.
+
+# Büyük veri seti dosyaları (CICIoT2023 örneklemi, ders kapsamında paylaşılan dosya)
+data/*.csv
+data/*.parquet
+
+# Paket yakalama dosyaları (büyük olabilir; istersen ayrı barındırılabilir)
+*.pcap
+*.pcapng
+
+# Python ortam / derleme çıktıları
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# İşletim sistemi / editör dosyaları
+.DS_Store
+*.swp

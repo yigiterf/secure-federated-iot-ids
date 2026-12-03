@@ -1,0 +1,33 @@
+# Tüm deneylerde (E1-E6) SABİT kalacak ortak ayarlar.
+# Ödev, karşılaştırılabilirlik için bu değerlerin tüm deneylerde aynı olmasını şart koşuyor.
+
+seed: 42
+
+# Ortak örneklem büyüklüğü (ders kapsamında paylaşılan/bizim oluşturacağımız dosya)
+dataset:
+  total_records: 50000
+  benign_records: 25000
+  attack_records: 25000
+  label_column: "Label"      # CICIoT2023 CSV'lerindeki etiket sütunu (README.pdf'te teyit edilecek)
+
+# Eğitim / doğrulama / test ayrımı
+split:
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+
+# Merkezi (Aşama A) ve her istemcideki (Aşama B) eğitim hiperparametreleri
+training:
+  optimizer: "adam"
+  learning_rate: 0.001
+  batch_size: 128
+  epochs_centralized: 10      # Aşama A için
+  local_epochs_per_round: 1   # Aşama B: her federe turda istemci başına
+  num_rounds: 10              # Aşama B: toplam federe tur sayısı
+
+# Ölçekleme (normalizasyon) parametreleri: sadece eğitim bölümünden hesaplanacak,
+# bir kez hesaplanıp burada SABİTLENECEK ki tüm istemciler/deneyler aynı ölçeği kullansın.
+# (Aşama A sonrası data_prep betiği bu alanı dolduracak.)
+scaling:
+  method: "standard"   # (x - mean) / std
+  params_path: "configs/scaling_params.json"
