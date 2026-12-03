@@ -6,8 +6,8 @@ notes/
 
 # Gizli anahtarlar - asla paylaşılmayacak (ca.key, server.key, istemci özel anahtarları)
 *.key
+keys/
 certs/*_private.pem
-auth/*_private.pem
 
 # Not: ca.pem / server.pem gibi herkese AÇIK sertifikalar bilerek ignore edilmiyor,
 # çünkü hem kimlik doğrulama/TLS kanıtı için teslimatta gerekiyorlar hem de gizli bilgi içermiyorlar.

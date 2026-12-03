@@ -1,0 +1,20 @@
+2026-12-03 15:39:09,297 INFO test_auth: === POZİTİF TESTLER: 4 kayıtlı istemci ===
+2026-12-03 15:39:09,304 INFO fl_server.auth: KABUL: client_1 kimliğini başarıyla kanıtladı
+2026-12-03 15:39:09,311 INFO fl_server.auth: KABUL: client_2 kimliğini başarıyla kanıtladı
+2026-12-03 15:39:09,317 INFO fl_server.auth: KABUL: client_3 kimliğini başarıyla kanıtladı
+2026-12-03 15:39:09,323 INFO fl_server.auth: KABUL: client_4 kimliğini başarıyla kanıtladı
+2026-12-03 15:39:09,323 INFO test_auth: === NEGATIF TEST 1: kayıtsız 5. istemci ===
+2026-12-03 15:39:09,329 WARNING fl_server.auth: RED: client_5 kayıtlı istemciler listesinde yok (UNKNOWN_CLIENT)
+2026-12-03 15:39:09,329 INFO test_auth: === NEGATIF TEST 2: yanlış özel anahtar (client_2'nin anahtarıyla client_1 gibi davranma) ===
+2026-12-03 15:39:09,337 WARNING fl_server.auth: RED: client_1 için imza doğrulanamadı (BAD_SIGNATURE)
+2026-12-03 15:39:09,337 INFO test_auth: === NEGATIF TEST 3: yetkisi kaldırılmış istemci (client_3 revoked) ===
+2026-12-03 15:39:09,340 WARNING fl_server.auth: RED: client_3 yetkisi kaldırılmış (REVOKED)
+2026-12-03 15:39:09,340 INFO test_auth: === SONUÇ TABLOSU ===
+2026-12-03 15:39:09,340 INFO test_auth: POZITIF-client_1                    beklenen=True  gerçek=True  -> OK
+2026-12-03 15:39:09,340 INFO test_auth: POZITIF-client_2                    beklenen=True  gerçek=True  -> OK
+2026-12-03 15:39:09,340 INFO test_auth: POZITIF-client_3                    beklenen=True  gerçek=True  -> OK
+2026-12-03 15:39:09,340 INFO test_auth: POZITIF-client_4                    beklenen=True  gerçek=True  -> OK
+2026-12-03 15:39:09,340 INFO test_auth: NEGATIF-kayitsiz_istemci            beklenen=False gerçek=False -> OK
+2026-12-03 15:39:09,340 INFO test_auth: NEGATIF-yanlis_anahtar              beklenen=False gerçek=False -> OK
+2026-12-03 15:39:09,340 INFO test_auth: NEGATIF-yetkisi_kaldirilmis         beklenen=False gerçek=False -> OK
+2026-12-03 15:39:09,340 INFO test_auth: TÜM TESTLER BEKLENDİĞİ GİBİ SONUÇLANDI (4 pozitif + 3 negatif).

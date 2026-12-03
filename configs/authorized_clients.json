@@ -1,0 +1,18 @@
+{
+  "client_1": {
+    "public_key_path": "certs/clients/client_1_public.pem",
+    "revoked": false
+  },
+  "client_2": {
+    "public_key_path": "certs/clients/client_2_public.pem",
+    "revoked": false
+  },
+  "client_3": {
+    "public_key_path": "certs/clients/client_3_public.pem",
+    "revoked": false
+  },
+  "client_4": {
+    "public_key_path": "certs/clients/client_4_public.pem",
+    "revoked": false
+  }
+}
