@@ -21,18 +21,46 @@ pip install -r requirements.txt
 
 ## Klasör yapısı
 
-- `src/` — kaynak kodlar (model, veri hazırlama, federe sunucu/istemci, zehirleme, savunma)
-- `configs/` — tüm deneylerde sabit tutulan ayarlar (seed, train/val/test oranı, hiperparametreler)
-- `certs/` — TLS sertifikaları (özel anahtarlar repoya dahil değil, bkz. `.gitignore`)
-- `scripts/` — yardımcı script'ler (sertifika üretimi vb.)
+- `src/` — kaynak kodlar (model, veri hazırlama, federe sunucu/istemci, kimlik doğrulama, zehirleme, savunma)
+- `configs/` — tüm deneylerde sabit tutulan ayarlar (seed, train/val/test oranı, hiperparametreler, yetkili istemci kaydı)
+- `certs/` — TLS sertifikaları ve istemcilerin açık anahtarları (özel anahtarlar repoya dahil değil, bkz. `.gitignore`)
+- `keys/` — istemci özel anahtarları (repoya dahil DEĞİL)
+- `scripts/` — yardımcı script'ler ve testler
 - `data/` — veri seti (repoya dahil değil, CICIoT2023'ten ayrıca indirilmeli)
 - `report/` — dönem ödevi raporu
 - `captures/` — TLS/şifresiz karşılaştırması için alınan ağ paket kayıtları (.pcap)
-- `results/` — deney çıktıları (tablolar, grafikler)
+- `results/` — deney çıktıları (tablolar, grafikler, test logları)
 
 ## Çalıştırma
 
-Veri seti hazır olunca bu bölüm adım adım güncellenecek.
+Henüz gerçek veri yok, bu yüzden her şey sentetik veriyle test ediliyor. Gerçek veri gelince bu bölüm güncellenecek.
+
+TLS sertifikalarını ve istemci anahtarlarını üret (bir kere yeterli):
+```bash
+./scripts/generate_tls_certs.sh
+./scripts/generate_client_keys.sh
+```
+
+İstemci kimlik doğrulama testleri (4 pozitif + 3 negatif):
+```bash
+python3 scripts/test_auth.py
+```
+
+Merkezi (federe olmayan) eğitim, sentetik veriyle:
+```bash
+python3 -m src.centralized_train --synthetic
+```
+
+Federe öğrenme sistemi (1 sunucu + 4 ayrı istemci süreci), sentetik veriyle:
+```bash
+./scripts/test_fl_local.sh          # şifresiz hızlı test
+./scripts/test_fl_local.sh --tls    # TLS ile
+```
+
+Yanlış sertifikayla bağlantının reddedildiğini gösteren test:
+```bash
+./scripts/test_tls_rejection.sh
+```
 
 ## Yapay zekâ kullanımı
 
