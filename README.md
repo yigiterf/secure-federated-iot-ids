@@ -9,7 +9,7 @@ Federe öğrenme çatısı: [Flower](https://flower.ai/).
 
 ## Durumu
 
-Dersten paylaşılan ortak veri paketi (`FL_TLS_Ortak_Veri_v1`) elime geçti. E1 (merkezi eğitim) gerçek veriyle çalıştırıldı: test kümesinde %99.0 accuracy, %98.2 Attack Recall, %0.16 FPR (`results/e1_centralized.json`). Geri kalan deneyler (E2-E6) sırayla ekleniyor.
+E1-E6 deney matrisinin tamamı (25 federe koşu dahil) gerçek veriyle tamamlandı. Özet sonuçlar `results/summary.md`, grafikler `report/figures/`, tam rapor `report/rapor.md` içinde. İstemci kimlik doğrulaması hem izole hem gerçek TCP soketi + Flower üzerinden uçtan uca doğrulandı. Kalan: Wireshark/tshark paket yakalama kanıtı (tshark kurulumu bekleniyor).
 
 ## Kurulum
 
@@ -77,6 +77,22 @@ Yanlış sertifikayla bağlantının reddedildiğini gösteren test:
 ./scripts/test_tls_rejection.sh
 ```
 
+İstemci kimlik doğrulamasının gerçek TCP soketi üzerinden testi (4 pozitif + 3 negatif):
+```bash
+python3 scripts/test_network_auth.py
+```
+
+E2-E6 deney matrisinin tamamını çalıştırma (25 koşu; `--resume` yarım kalan koşuları atlar):
+```bash
+python3 scripts/run_experiment.py matrix --resume
+python3 scripts/aggregate_results.py      # ortalama±std özet tablosu
+python3 scripts/make_plots.py             # report/figures/ altına grafikler
+```
+
+## Rapor
+
+Tam rapor: [`report/rapor.md`](report/rapor.md). Deney sonuçları özeti: [`results/summary.md`](results/summary.md).
+
 ## Yapay zekâ kullanımı
 
-Geliştirme sürecinde Claude (Anthropic) kullanıldı. Hangi kısımlarda ne şekilde yararlanıldığı rapor içinde ayrıca açıklanacak.
+Geliştirme sürecinde Claude (Anthropic) kullanıldı; hangi bileşenlerde nasıl yararlanıldığı `report/rapor.md` içindeki "Yapay Zekâ Kullanımı" bölümünde ayrıntılı açıklanmıştır.
