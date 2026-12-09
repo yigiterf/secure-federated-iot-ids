@@ -131,7 +131,21 @@ E2 (şifresiz): Flower ECE: gRPC server running (10 rounds), SSL is disabled
 E3 (TLS)     : Flower ECE: gRPC server running (10 rounds), SSL is enabled
 ```
 
-<!--PCAP_EVIDENCE-->
+Her iki senaryo için de (`scripts/capture_traffic.sh plaintext|tls`) loopback arayüzünde (`lo`), ilgili portu hedefleyen gerçek bir `tshark` yakalaması alınmıştır (2 federe tur, 4 istemci). Kayıtlar: `captures/plaintext_capture.pcapng` (180 paket) ve `captures/tls_capture.pcapng` (184 paket); ham kanıt metni `captures/evidence.txt`.
+
+**Şifresiz yakalamadan (paket 11, HTTP/2 HEADERS çerçevesi):** gRPC servis/metot adı, hiçbir çözümleme gerekmeden doğrudan ham baytlarda ASCII olarak görülüyor:
+```
+.../flwr.proto.FlowerService/Join...
+```
+Protokol hiyerarşisi özeti de trafiğin `tcp → http2/grpc` olarak otomatik çözümlendiğini gösteriyor (tshark `Decode As` gerekmeden tanıdı, çünkü HTTP/2 bağlantı önekini (connection preface) tanıyor).
+
+**TLS yakalamadan:** İstemcinin Client Hello'su TLS 1.3 ve TLS 1.2 desteğini bildiriyor (`Supported Version: TLS 1.3 (0x0304)`); sunucu Server Hello'da **TLS 1.3**'e yükseltip `TLS_AES_128_GCM_SHA256` şifre paketini seçiyor. Bundan sonraki TÜM paketler `Application Data` olarak etiketleniyor ve içerik tamamen opak:
+```
+Encrypted Application Data: ccfd078a6df11538499b14316c44bb58d670e73fe399b1f99bae...
+```
+Protokol hiyerarşisi özeti `tcp → tls` gösteriyor; HTTP2/gRPC artık görünmüyor çünkü TLS kayıtlarının (record) içine gömülü.
+
+Bu iki yakalama, Bölüm 6.1'in başında yazılan iddiayı (Protobuf'un yapısal okunabilirliği ile TLS'in kriptografik korumasının farkı) doğrudan kanıtlıyor: aynı uygulama protokolü (Flower/gRPC), şifresiz modda ham baytlarda okunabilirken, TLS ile sarıldığında anahtarsız hiçbir şekilde çözülemiyor.
 
 **Şifresiz taşımadaki uygulama içeriğinin incelenebilirliği:** Flower, istemci-sunucu iletişimini gRPC/Protobuf üzerinden taşır. Protobuf, insan tarafından doğrudan okunamayan ikili bir serileştirme biçimidir; ancak bu, "şifreli" olduğu anlamına gelmez. gRPC/HTTP2 çerçevesinin (frame) yapısı (başlıklar, mesaj uzunlukları, alan numaraları) sabit ve belgelenmiş bir protokole uyduğu için, Protobuf şemasını bilen biri (ya da bilmeden "en düşük varyete kodlama" sezgisel çözümüyle) mesaj içeriğini (model ağırlıkları, istemci kimlikleri, metrikler) ayrıştırabilir. Nitekim Wireshark/tshark'ın HTTP2 çözümleyicisi, şifresiz bir yakalamada gRPC çerçevelerini otomatik ayrıştırabilmektedir (`Decode As → HTTP2`). **Paket içeriğinin ilk bakışta "anlamsız bayt dizisi" gibi görünmesi, şifreli olduğunun kanıtı değildir** — Protobuf kodlamasının kendisi bir şifreleme değil, bir serileştirme biçimidir ve yapısı bellidir.
 

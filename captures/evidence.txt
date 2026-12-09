@@ -1,0 +1,24 @@
+=== Şifresiz yakalama: paket 11, HTTP/2 HEADERS çerçevesi (ham baytlar) ===
+gRPC servis/metot adı (/flwr.proto.FlowerService/Join) HİÇBİR ÇÖZÜMLEME GEREKMEDEN,
+doğrudan ASCII olarak okunabiliyor:
+
+00c0  2e 38 36 2e 30 20 67 72 70 63 2d 63 2f 35 39 2e   .86.0 grpc-c/59.
+00d0  30 2e 30 20 28 6c 69 6e 75 78 3b 20 63 68 74 74   0.0 (linux; chtt
+00e0  70 32 29                                          p2)
+    Data [truncated]: 0000da01040000000140053a706174681e2f666c77722e70726f746f2e466c6f776572536572766963652f4a6f696e400a3a617574686f726974790e3132372e302e302e313a383038398386400c636f6e74656e742d74797065106170706c69636174696f6e2f677270634002746
+    [Length: 227]
+
+
+=== TLS yakalama: Client Hello (paket 4) ===
+İstemci TLS 1.3 ve TLS 1.2 desteğini bildiriyor:
+                Supported Version: TLS 1.3 (0x0304)
+                Supported Version: TLS 1.2 (0x0303)
+
+=== TLS yakalama: Server Hello (paket 6) ===
+Sunucu TLS 1.3'e yükseltiyor ve şifre paketini seçiyor:
+            Cipher Suite: TLS_AES_128_GCM_SHA256 (0x1301)
+                Supported Version: TLS 1.3 (0x0304)
+
+Aynı yakalamadan, sonraki uygulama verisi paketi tamamen şifreli (okunamaz):
+        Encrypted Application Data: ccfd078a6df11538499b14316c44bb58d670e73fe399b1f99bae33841433806343ff09a85ba151697a0cd6da411379b7afb61ae65bbb64d3f9a7ccbadf9a0fe5f69e0663490875d87182cd0181264c749f10324d41d9dd41713f5df52efe1d17eedd83
+

@@ -19,9 +19,13 @@ data/FL_TLS_Ortak_Veri_v1/
 data/*.csv
 data/*.parquet
 
-# Paket yakalama dosyaları (büyük olabilir; istersen ayrı barındırılabilir)
+# Paket yakalama dosyaları: captures/ altındakiler bilerek teslim kanıtı
+# olarak tutuluyor (küçük, kendi laboratuvar trafiğimiz). Başka bir yerde
+# oluşabilecek büyük/geçici yakalamalar yine de ignore edilsin.
 *.pcap
 *.pcapng
+!captures/*.pcap
+!captures/*.pcapng
 
 # Python ortam / derleme çıktıları
 __pycache__/
