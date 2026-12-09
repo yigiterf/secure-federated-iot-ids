@@ -18,25 +18,54 @@
 [92mINFO [0m:      Requesting initial parameters from one random client
 [92mINFO [0m:      Received initial parameters from one random client
 [92mINFO [0m:      Starting evaluation of initial global parameters
-[92mINFO [0m:      Evaluation returned no results (`None`)
+[92mINFO [0m:      initial parameters (loss, other metrics): 0.7235575318336487, {'val_loss': 0.7235575318336487, 'val_accuracy': 0.5, 'val_precision': 0.5, 'val_attack_recall': 1.0, 'val_f1': 0.6666666666666666, 'val_fpr': 1.0}
 [92mINFO [0m:      
 [92mINFO [0m:      [ROUND 1]
 [92mINFO [0m:      configure_fit: strategy sampled 4 clients (out of 4)
 [92mINFO [0m:      aggregate_fit: received 4 results and 0 failures
 [93mWARNING [0m:   No fit_metrics_aggregation_fn provided
-[92mINFO [0m:      configure_evaluate: strategy sampled 4 clients (out of 4)
-[92mINFO [0m:      aggregate_evaluate: received 4 results and 0 failures
-[93mWARNING [0m:   No evaluate_metrics_aggregation_fn provided
+[92mINFO [0m:      fit progress: (1, 0.10350771248340607, {'val_loss': 0.10350771248340607, 'val_accuracy': 0.9828, 'val_precision': 0.9930555555555556, 'val_attack_recall': 0.9724, 'val_f1': 0.9826192400970089, 'val_fpr': 0.0068}, 4.3568869619994075)
+[92mINFO [0m:      configure_evaluate: no clients selected, skipping evaluation
 [92mINFO [0m:      
 [92mINFO [0m:      [ROUND 2]
 [92mINFO [0m:      configure_fit: strategy sampled 4 clients (out of 4)
 [92mINFO [0m:      aggregate_fit: received 4 results and 0 failures
-[92mINFO [0m:      configure_evaluate: strategy sampled 4 clients (out of 4)
-[92mINFO [0m:      aggregate_evaluate: received 4 results and 0 failures
+[92mINFO [0m:      fit progress: (2, 0.06296177208423615, {'val_loss': 0.06296177208423615, 'val_accuracy': 0.9858, 'val_precision': 0.9991779695848746, 'val_attack_recall': 0.9724, 'val_f1': 0.9856071356172714, 'val_fpr': 0.0008, 'test_loss': 0.04884926229715347, 'test_accuracy': 0.9888, 'test_precision': 0.9967479674796748, 'test_attack_recall': 0.9808, 'test_f1': 0.9887096774193549, 'test_fpr': 0.0032, 'test_confusion_matrix': {'tn': 2492, 'fp': 8, 'fn': 48, 'tp': 2452}}, 6.436152668000432)
+[92mINFO [0m:      configure_evaluate: no clients selected, skipping evaluation
 [92mINFO [0m:      
 [92mINFO [0m:      [SUMMARY]
-[92mINFO [0m:      Run finished 2 round(s) in 1.95s
-[92mINFO [0m:      	History (loss, distributed):
-[92mINFO [0m:      		round 1: 0.6946684420108795
-[92mINFO [0m:      		round 2: 0.6928340494632721
+[92mINFO [0m:      Run finished 2 round(s) in 6.44s
+[92mINFO [0m:      	History (loss, centralized):
+[92mINFO [0m:      		round 0: 0.7235575318336487
+[92mINFO [0m:      		round 1: 0.10350771248340607
+[92mINFO [0m:      		round 2: 0.06296177208423615
+[92mINFO [0m:      	History (metrics, centralized):
+[92mINFO [0m:      	{'test_accuracy': [(2, 0.9888)],
+[92mINFO [0m:      	 'test_attack_recall': [(2, 0.9808)],
+[92mINFO [0m:      	 'test_confusion_matrix': [(2, {'fn': 48, 'fp': 8, 'tn': 2492, 'tp': 2452})],
+[92mINFO [0m:      	 'test_f1': [(2, 0.9887096774193549)],
+[92mINFO [0m:      	 'test_fpr': [(2, 0.0032)],
+[92mINFO [0m:      	 'test_loss': [(2, 0.04884926229715347)],
+[92mINFO [0m:      	 'test_precision': [(2, 0.9967479674796748)],
+[92mINFO [0m:      	 'val_accuracy': [(0, 0.5), (1, 0.9828), (2, 0.9858)],
+[92mINFO [0m:      	 'val_attack_recall': [(0, 1.0), (1, 0.9724), (2, 0.9724)],
+[92mINFO [0m:      	 'val_f1': [(0, 0.6666666666666666),
+[92mINFO [0m:      	            (1, 0.9826192400970089),
+[92mINFO [0m:      	            (2, 0.9856071356172714)],
+[92mINFO [0m:      	 'val_fpr': [(0, 1.0), (1, 0.0068), (2, 0.0008)],
+[92mINFO [0m:      	 'val_loss': [(0, 0.7235575318336487),
+[92mINFO [0m:      	              (1, 0.10350771248340607),
+[92mINFO [0m:      	              (2, 0.06296177208423615)],
+[92mINFO [0m:      	 'val_precision': [(0, 0.5), (1, 0.9930555555555556), (2, 0.9991779695848746)]}
 [92mINFO [0m:      
+[ROUND 0] val: loss=0.7236 acc=0.5000 attack_recall=1.0000 fpr=1.0000
+[ROUND 1] val: loss=0.1035 acc=0.9828 attack_recall=0.9724 fpr=0.0068
+[ROUND 2] val: loss=0.0630 acc=0.9858 attack_recall=0.9724 fpr=0.0008
+=== NİHAİ TEST SONUÇLARI ===
+  loss: 0.04884926229715347
+  accuracy: 0.9888
+  precision: 0.9967479674796748
+  attack_recall: 0.9808
+  f1: 0.9887096774193549
+  fpr: 0.0032
+  confusion_matrix: {'tn': 2492, 'fp': 8, 'fn': 48, 'tp': 2452}

@@ -24,17 +24,12 @@
             entirely in future versions of Flower.
         
 [92mINFO [0m:      
-[92mINFO [0m:      Received: train message c4e621c0-3b74-40eb-bc3a-9f827b00de5e
+[92mINFO [0m:      Received: train message 8ca2bd57-3622-4138-965d-7d72d1a752d9
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: evaluate message 62e22d33-435b-4e23-af4c-8f59bf0dc9f0
+[92mINFO [0m:      Received: train message 8169b67b-3621-4781-9c06-e598fdd20279
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: train message 64fc323a-f2a4-49ef-969d-4567a0b7d510
-[92mINFO [0m:      Sent reply
-[92mINFO [0m:      
-[92mINFO [0m:      Received: evaluate message b3f895b7-85d7-4b04-8917-55fcce3e283a
-[92mINFO [0m:      Sent reply
-[92mINFO [0m:      
-[92mINFO [0m:      Received: reconnect message 1f267e6f-40a7-4d0f-9ac0-3be7ec8e5035
+[92mINFO [0m:      Received: reconnect message 71cd0b07-231f-4de7-87e8-478093dd9ac8
 [92mINFO [0m:      Disconnect and shut down
+[client_1] yerel veri: 10000 kayıt (dağılım=iid, seed=42)
