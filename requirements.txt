@@ -1,5 +1,6 @@
 # pip freeze ile üretildi (sürüm kilidi - ödev şartı, flwr==1.44.0 ders tarafından istendi).
 # Bu makinede NVIDIA GPU bulunduğu için torch GPU destekli kuruldu; kod CPU'da da çalışır.
+# (Flower/istemci süreçleri zaten CUDA_VISIBLE_DEVICES="" ile CPU'ya zorlanıyor, bkz. run_experiment.py)
 alembic==1.20.1
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -32,6 +33,7 @@ Jinja2==3.1.6
 joblib==1.6.0
 kiwisolver==1.5.1
 Mako==1.4.3
+Markdown==3.11.4
 markdown-it-py==4.3.0
 MarkupSafe==3.0.4
 matplotlib==3.11.2

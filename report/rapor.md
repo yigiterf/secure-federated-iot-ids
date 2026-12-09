@@ -64,7 +64,9 @@ Bu çalışmada, birbirinden bağımsız dört kurumun kendi IoT ağ trafiği ka
 | FPR | 0.0016 |
 | Eğitim süresi | 1.71 sn (10 epoch, CPU) |
 
-Karışıklık matrisi (test, 5.000 kayıt): 2496 doğru Normal, 4 yanlış Saldırı (FP), 45 kaçırılan Saldırı (FN), 2455 doğru Saldırı (bkz. Şekil 1, `report/figures/e1_confusion_matrix.png`).
+Karışıklık matrisi (test, 5.000 kayıt): 2496 doğru Normal, 4 yanlış Saldırı (FP), 45 kaçırılan Saldırı (FN), 2455 doğru Saldırı.
+
+![Şekil 1 - E1 karışıklık matrisi](figures/e1_confusion_matrix.png)
 
 ### 5.2 E2-E4 — Federe öğrenme (şifresiz / TLS, IID / Non-IID)
 
@@ -118,7 +120,9 @@ Her iki bölme de `src/data_prep.py`'deki `partition_iid`/`partition_non_iid` fo
 
 Medyan savunması, her oranda Attack Recall'u tam olarak temiz model (E3) düzeyine (0.9816) geri getirmiştir — E5'teki zaten küçük olan kaymayı da ortadan kaldırmıştır. Savunmanın temiz veride (poisoning yokken de) ek bir performans kaybına yol açmadığı, E6 sonuçlarının E3/E4 ile pratik olarak örtüşmesinden görülmektedir.
 
-*(Tur bazlı öğrenme eğrileri: Şekil 2, `report/figures/learning_curves.png`. Karşılaştırma çubuk grafiği: Şekil 3, `report/figures/e3_e6_comparison.png`.)*
+![Şekil 2 - Tur bazlı öğrenme eğrileri (temiz / zehirli / savunmalı)](figures/learning_curves.png)
+
+![Şekil 3 - E3-E6 karşılaştırması (Attack Recall ve FPR, ortalama±std)](figures/e3_e6_comparison.png)
 
 ## 6. Ağ Güvenliği: TLS, Sertifika Doğrulama ve İstemci Kimlik Doğrulama
 
