@@ -37,7 +37,7 @@ sleep 2
 echo "[2/3] 4 istemci ayrı süreçler olarak başlatılıyor..."
 CLIENT_PIDS=()
 for i in 1 2 3 4; do
-  "$PY" -m src.fl_client --client-id "client_$i" --server-address "$ADDRESS" "${TLS_ARGS_CLIENT[@]}" \
+  "$PY" -m src.fl_client --client-id "$i" --server-address "$ADDRESS" "${TLS_ARGS_CLIENT[@]}" \
     > "$LOG_DIR/client_$i.log" 2>&1 &
   CLIENT_PIDS+=($!)
 done

@@ -1,19 +1,25 @@
-"""Aşama B/C: Flower istemci süreci.
+"""Aşama B/C/D: Flower istemci süreci.
 
-Her istemci kendi (şimdilik sentetik, veri gelince gerçek) yerel verisiyle
-AttackDetectorMLP'yi eğitir; ham veriyi DEĞİL, sadece model ağırlıklarını
-sunucuya gönderir. --poison-flip-ratio verilirse (Aşama D), eğitimden önce
+Gerçek veriyle çalışır: train.csv'yi --distribution (iid/non_iid) ve --seed'e
+göre 4 istemciye böler, bu istemcinin payını alır. --poison-flip-ratio > 0
+verilirse (yalnızca 1 numaralı istemci için anlamlı; Aşama D), eğitimden önce
 kendi yerel etiketlerinin bir kısmını kasıtlı olarak bozar.
 """
 import argparse
 from pathlib import Path
 
 import flwr as fl
-import numpy as np
 import torch
 import torch.nn as nn
-import yaml
 
+from src.data_prep import (
+    client_features_labels,
+    load_official_config,
+    load_split,
+    partition_iid,
+    partition_non_iid,
+    verify_integrity,
+)
 from src.fl_common import get_model_parameters, set_model_parameters
 from src.model import AttackDetectorMLP
 from src.poisoning import flip_attack_labels_to_benign
@@ -21,49 +27,49 @@ from src.poisoning import flip_attack_labels_to_benign
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def load_config(path: str = "configs/common_config.yaml") -> dict:
-    with open(ROOT / path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+def load_client_data(client_id: int, distribution: str, seed: int, poison_flip_ratio: float, cfg: dict):
+    verify_integrity(cfg)
+    _, _, train_df = load_split("train", cfg, scaled=False)
 
+    partitions = partition_iid(train_df, cfg, seed) if distribution == "iid" else partition_non_iid(train_df, cfg, seed)
+    client_df = partitions[client_id]
 
-def make_synthetic_client_data(client_seed: int, n_samples: int, n_features: int):
-    """TODO: gerçek veri gelince, bu istemcinin payına düşen CICIoT2023 alt kümesiyle
-    değiştirilecek (IID/Non-IID bölme data_prep.py üzerinden yapılacak)."""
-    rng = np.random.default_rng(client_seed)
-    X = rng.normal(size=(n_samples, n_features)).astype(np.float32)
-    y = rng.integers(0, 2, size=n_samples).astype(np.float32)
+    if poison_flip_ratio > 0:
+        label_col = cfg["dataset"]["label_column"]
+        n_attack_before = int((client_df[label_col] == 1).sum())
+        client_df = flip_attack_labels_to_benign(client_df, label_col, poison_flip_ratio, seed=seed)
+        n_attack_after = int((client_df[label_col] == 1).sum())
+        print(
+            f"[client_{client_id}] ZEHİRLENDİ: saldırı kayıtları {n_attack_before} -> {n_attack_after} "
+            f"(oran=%{poison_flip_ratio * 100:.0f})"
+        )
+
+    X, y = client_features_labels(client_df, cfg)
     return X, y
 
 
 class AttackDetectorClient(fl.client.NumPyClient):
-    def __init__(self, client_id: str, config: dict, n_features: int, poison_flip_ratio: float = 0.0):
+    def __init__(self, client_id: int, cfg: dict, distribution: str, seed: int, poison_flip_ratio: float):
         self.client_id = client_id
-        self.config = config
+        self.cfg = cfg
+        n_features = cfg["preprocessing"]["input_dim"]
         self.model = AttackDetectorMLP(input_dim=n_features)
 
-        seed = config["seed"] + hash(client_id) % 1000
-        X, y = make_synthetic_client_data(seed, n_samples=500, n_features=n_features)
-
-        if poison_flip_ratio > 0:
-            import pandas as pd
-
-            df = pd.DataFrame({"y": y})
-            df = flip_attack_labels_to_benign(df, "y", poison_flip_ratio, seed=seed)
-            y = df["y"].to_numpy()
-            print(f"[{client_id}] ZEHİRLENDİ: etiketlerin %{poison_flip_ratio * 100:.0f}'i çevrildi")
-
+        X, y = load_client_data(client_id, distribution, seed, poison_flip_ratio, cfg)
         self.X = torch.tensor(X)
         self.y = torch.tensor(y)
+        print(f"[client_{client_id}] yerel veri: {len(self.X)} kayıt (dağılım={distribution}, seed={seed})")
 
     def get_parameters(self, config):
         return get_model_parameters(self.model)
 
     def fit(self, parameters, config):
         set_model_parameters(self.model, parameters)
-        optimizer = torch.optim.Adam(self.model.parameters(), lr=self.config["training"]["learning_rate"])
+        fed = self.cfg["federated"]
+        optimizer = torch.optim.Adam(self.model.parameters(), lr=fed["learning_rate"])
         criterion = nn.BCEWithLogitsLoss()
-        batch_size = self.config["training"]["batch_size"]
-        local_epochs = self.config["training"]["local_epochs_per_round"]
+        batch_size = fed["batch_size"]
+        local_epochs = fed["local_epochs"]
 
         self.model.train()
         n = len(self.X)
@@ -92,15 +98,16 @@ class AttackDetectorClient(fl.client.NumPyClient):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--client-id", required=True)
+    parser.add_argument("--client-id", type=int, required=True)
     parser.add_argument("--server-address", default="127.0.0.1:8080")
-    parser.add_argument("--n-features", type=int, default=20)
+    parser.add_argument("--distribution", choices=["iid", "non_iid"], default="iid")
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--poison-flip-ratio", type=float, default=0.0)
     parser.add_argument("--ca-cert", default=None, help="TLS kullanılacaksa certs/ca.pem yolu")
     args = parser.parse_args()
 
-    cfg = load_config()
-    client = AttackDetectorClient(args.client_id, cfg, args.n_features, args.poison_flip_ratio)
+    cfg = load_official_config()
+    client = AttackDetectorClient(args.client_id, cfg, args.distribution, args.seed, args.poison_flip_ratio)
 
     root_certificates = Path(args.ca_cert).read_bytes() if args.ca_cert else None
 

@@ -33,7 +33,7 @@ sleep 2
 
 echo "[3/3] İstemci, sunucunun sertifikasını YANLIŞ (rogue) CA ile doğrulamaya çalışıyor..."
 set +e
-"$PY" -m src.fl_client --client-id "client_1" --server-address "$ADDRESS" \
+"$PY" -m src.fl_client --client-id 1 --server-address "$ADDRESS" \
   --ca-cert "$ROGUE_DIR/rogue_ca.pem" \
   > "$LOG_DIR/client_tls_reject_test.log" 2>&1
 CLIENT_EXIT=$?

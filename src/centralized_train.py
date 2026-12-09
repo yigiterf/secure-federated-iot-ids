@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn as nn
-from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
 
 from src.data_prep import load_official_config, load_split, verify_integrity
+from src.metrics import evaluate_classification
 from src.model import AttackDetectorMLP
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,27 +40,6 @@ def load_real_data(cfg: dict):
     X_val, y_val, _ = load_split("val", cfg)
     X_test, y_test, _ = load_split("test", cfg)
     return (X_train, y_train), (X_val, y_val), (X_test, y_test)
-
-
-def evaluate(model: nn.Module, X: torch.Tensor, y: torch.Tensor) -> dict:
-    model.eval()
-    with torch.no_grad():
-        logits = model(X)
-        probs = torch.sigmoid(logits)
-        preds = (probs >= 0.5).long().numpy()
-    y_true = y.long().numpy()
-
-    tn, fp, fn, tp = confusion_matrix(y_true, preds, labels=[0, 1]).ravel()
-    fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
-
-    return {
-        "accuracy": float((preds == y_true).mean()),
-        "precision": float(precision_score(y_true, preds, pos_label=1, zero_division=0)),
-        "attack_recall": float(recall_score(y_true, preds, pos_label=1, zero_division=0)),
-        "f1": float(f1_score(y_true, preds, pos_label=1, zero_division=0)),
-        "fpr": float(fpr),
-        "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
-    }
 
 
 def train(cfg: dict, synthetic: bool, n_features: int = None, n_samples: int = 2000):
@@ -110,14 +89,14 @@ def train(cfg: dict, synthetic: bool, n_features: int = None, n_samples: int = 2
             epoch_loss += loss.item() * len(idx)
 
         epoch_loss /= n_train
-        val_metrics = evaluate(model, X_val_t, y_val_t)
+        val_metrics = evaluate_classification(model, X_val_t, y_val_t)
         print(
             f"Epoch {epoch + 1}/{epochs} - train_loss={epoch_loss:.4f} "
             f"- val_acc={val_metrics['accuracy']:.4f} val_attack_recall={val_metrics['attack_recall']:.4f}"
         )
 
     total_time = time.time() - start_time
-    test_metrics = evaluate(model, X_test_t, y_test_t)
+    test_metrics = evaluate_classification(model, X_test_t, y_test_t)
 
     print("\n=== Test sonuçları (E1) ===")
     for k, v in test_metrics.items():
