@@ -24,17 +24,17 @@
             entirely in future versions of Flower.
         
 [92mINFO [0m:      
-[92mINFO [0m:      Received: train message 62c7c443-6c7f-4467-a2c0-b451eccf7207
+[92mINFO [0m:      Received: train message 0346495a-cf62-41fe-a8b1-84c6bd515ffb
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: evaluate message 0e90fadb-c98b-41c7-b012-e4623b406104
+[92mINFO [0m:      Received: evaluate message 6597401d-4dd8-4389-8cdf-ee4985b5fac2
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: train message 627b5e8d-1355-4e69-bab3-81b3250dc1f1
+[92mINFO [0m:      Received: train message fafa592b-d852-417d-bef6-8446bbbc1d81
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: evaluate message f5fc7324-0db9-46c5-a82e-80ed15290f17
+[92mINFO [0m:      Received: evaluate message 5ea05fcf-9b4f-434e-96bb-8d65b18d4114
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: reconnect message 0f15e70d-7c55-49e0-ac5a-e2460eed453c
+[92mINFO [0m:      Received: reconnect message 57704574-5904-4f53-96c5-f0cb9ff1cb61
 [92mINFO [0m:      Disconnect and shut down

@@ -1,6 +1,5 @@
-# pip freeze ile üretildi (sürüm kilidi - ödev şartı). Bu makinede NVIDIA GPU
-# bulunduğu için torch GPU destekli kuruldu; kod CPU'da da sorunsuz çalışır,
-# GPU şart değildir (model çok küçük).
+# pip freeze ile üretildi (sürüm kilidi - ödev şartı, flwr==1.44.0 ders tarafından istendi).
+# Bu makinede NVIDIA GPU bulunduğu için torch GPU destekli kuruldu; kod CPU'da da çalışır.
 alembic==1.20.1
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -18,7 +17,7 @@ cuda-toolkit==13.2.2
 cycler==0.12.1
 fastapi==0.138.2
 filelock==4.3.2
-flwr==1.45.0
+flwr==1.44.0
 fonttools==4.69.1
 fsspec==2026.9.0
 greenlet==3.5.6

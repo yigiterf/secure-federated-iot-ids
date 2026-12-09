@@ -24,17 +24,20 @@
             entirely in future versions of Flower.
         
 [92mINFO [0m:      
-[92mINFO [0m:      Received: train message 0d802717-ff71-4f23-ad90-b939bb4bb6b0
+[92mINFO [0m:      Received: get_parameters message d876e534-8c73-41fb-9f8b-bfe6a3c53932
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: evaluate message 9e9615c5-f37e-4236-a125-6e89c902159b
+[92mINFO [0m:      Received: train message f59fd13b-9b43-4ba9-a92b-c513fab6e0e7
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: train message f30b88a3-d682-4bfe-ba81-893cd0d6294d
+[92mINFO [0m:      Received: evaluate message 641e2748-3438-4e0c-a764-f7f3a073fca4
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: evaluate message b0961474-f7fd-40cc-a9bf-54cc6692a7f4
+[92mINFO [0m:      Received: train message ea4eb767-a332-40be-9be2-6488217a2970
 [92mINFO [0m:      Sent reply
 [92mINFO [0m:      
-[92mINFO [0m:      Received: reconnect message 99a8bee8-bf26-4272-8d39-42cf2139b023
+[92mINFO [0m:      Received: evaluate message 3715a4e6-d66e-43d6-a70d-d08f8cb5c000
+[92mINFO [0m:      Sent reply
+[92mINFO [0m:      
+[92mINFO [0m:      Received: reconnect message 8849d1a6-7dd9-4aec-bdeb-cd25b1079bfa
 [92mINFO [0m:      Disconnect and shut down

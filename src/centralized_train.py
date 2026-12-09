@@ -1,27 +1,22 @@
-"""Aşama A: merkezi (federe olmayan) MLP eğitimi - tüm veri tek yerde.
+"""Aşama A / E1: merkezi (federe olmayan) MLP eğitimi - tüm veri tek yerde.
 
-Gerçek veri gelene kadar --synthetic ile sahte/rastgele veri üretip boru
-hattının (pipeline) uçtan uca çalıştığını doğrulayabiliriz. Gerçek veri
-geldiğinde load_real_data() doldurulacak, geri kalan kod DEĞİŞMEYECEK.
+Gerçek veri (data/FL_TLS_Ortak_Veri_v1) hazır olduğu için varsayılan mod artık
+budur. --synthetic ile (veri bağımsız) boru hattı sağlık testi de yapılabilir.
 """
 import argparse
+import json
 import time
 from pathlib import Path
 
 import numpy as np
 import torch
 import torch.nn as nn
-import yaml
 from sklearn.metrics import confusion_matrix, f1_score, precision_score, recall_score
 
+from src.data_prep import load_official_config, load_split, verify_integrity
 from src.model import AttackDetectorMLP
 
 ROOT = Path(__file__).resolve().parent.parent
-
-
-def load_config(path: str = "configs/common_config.yaml") -> dict:
-    with open(ROOT / path, encoding="utf-8") as f:
-        return yaml.safe_load(f)
 
 
 def make_synthetic_data(seed: int, n_samples: int, n_features: int):
@@ -39,11 +34,12 @@ def make_synthetic_data(seed: int, n_samples: int, n_features: int):
     )
 
 
-def load_real_data(config: dict):
-    """TODO: gerçek veri (ortak 50.000 kayıtlık örneklem) gelince doldurulacak.
-    data_prep.py'deki fonksiyonları çağırıp (X_train, y_train), (X_val, y_val),
-    (X_test, y_test) döndürecek."""
-    raise NotImplementedError("Gerçek veri henüz hazır değil. --synthetic kullanın.")
+def load_real_data(cfg: dict):
+    verify_integrity(cfg)
+    X_train, y_train, _ = load_split("train", cfg)
+    X_val, y_val, _ = load_split("val", cfg)
+    X_test, y_test, _ = load_split("test", cfg)
+    return (X_train, y_train), (X_val, y_val), (X_test, y_test)
 
 
 def evaluate(model: nn.Module, X: torch.Tensor, y: torch.Tensor) -> dict:
@@ -58,25 +54,29 @@ def evaluate(model: nn.Module, X: torch.Tensor, y: torch.Tensor) -> dict:
     fpr = fp / (fp + tn) if (fp + tn) > 0 else 0.0
 
     return {
-        "accuracy": (preds == y_true).mean(),
-        "precision": precision_score(y_true, preds, pos_label=1, zero_division=0),
-        "attack_recall": recall_score(y_true, preds, pos_label=1, zero_division=0),
-        "f1": f1_score(y_true, preds, pos_label=1, zero_division=0),
-        "fpr": fpr,
+        "accuracy": float((preds == y_true).mean()),
+        "precision": float(precision_score(y_true, preds, pos_label=1, zero_division=0)),
+        "attack_recall": float(recall_score(y_true, preds, pos_label=1, zero_division=0)),
+        "f1": float(f1_score(y_true, preds, pos_label=1, zero_division=0)),
+        "fpr": float(fpr),
         "confusion_matrix": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
     }
 
 
-def train(config: dict, synthetic: bool, n_features: int = 20, n_samples: int = 2000):
-    seed = config["seed"]
+def train(cfg: dict, synthetic: bool, n_features: int = None, n_samples: int = 2000):
+    ct = cfg["central_training"] if not synthetic else {
+        "seed": 42, "learning_rate": 0.001, "batch_size": 128, "epochs": 10,
+    }
+    seed = ct["seed"]
     torch.manual_seed(seed)
 
     if synthetic:
+        n_features = n_features or 20
         (X_train, y_train), (X_val, y_val), (X_test, y_test) = make_synthetic_data(
             seed, n_samples, n_features
         )
     else:
-        (X_train, y_train), (X_val, y_val), (X_test, y_test) = load_real_data(config)
+        (X_train, y_train), (X_val, y_val), (X_test, y_test) = load_real_data(cfg)
 
     X_train_t = torch.tensor(X_train)
     y_train_t = torch.tensor(y_train)
@@ -86,10 +86,10 @@ def train(config: dict, synthetic: bool, n_features: int = 20, n_samples: int = 
     y_test_t = torch.tensor(y_test)
 
     model = AttackDetectorMLP(input_dim=X_train_t.shape[1])
-    optimizer = torch.optim.Adam(model.parameters(), lr=config["training"]["learning_rate"])
+    optimizer = torch.optim.Adam(model.parameters(), lr=ct["learning_rate"])
     criterion = nn.BCEWithLogitsLoss()
-    batch_size = config["training"]["batch_size"]
-    epochs = config["training"]["epochs_centralized"]
+    batch_size = ct["batch_size"]
+    epochs = ct["epochs"]
 
     n_train = len(X_train_t)
     start_time = time.time()
@@ -119,7 +119,7 @@ def train(config: dict, synthetic: bool, n_features: int = 20, n_samples: int = 
     total_time = time.time() - start_time
     test_metrics = evaluate(model, X_test_t, y_test_t)
 
-    print("\n=== Test sonuçları ===")
+    print("\n=== Test sonuçları (E1) ===")
     for k, v in test_metrics.items():
         print(f"  {k}: {v}")
     print(f"Toplam eğitim süresi: {total_time:.2f} sn")
@@ -130,7 +130,15 @@ def train(config: dict, synthetic: bool, n_features: int = 20, n_samples: int = 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--synthetic", action="store_true", help="Gerçek veri yerine sahte veriyle boru hattını test et")
+    parser.add_argument("--save-results", default=None, help="Test metriklerini bu JSON dosyasına kaydet")
     args = parser.parse_args()
 
-    cfg = load_config()
-    train(cfg, synthetic=args.synthetic)
+    cfg = {} if args.synthetic else load_official_config()
+    model, test_metrics, total_time = train(cfg, synthetic=args.synthetic)
+
+    if args.save_results:
+        out_path = ROOT / args.save_results
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump({"test_metrics": test_metrics, "train_time_seconds": total_time}, f, indent=2, ensure_ascii=False)
+        print(f"Sonuçlar kaydedildi: {out_path}")

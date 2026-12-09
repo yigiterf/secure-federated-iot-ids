@@ -9,7 +9,7 @@ Federe öğrenme çatısı: [Flower](https://flower.ai/).
 
 ## Durumu
 
-Şu an geliştirme sürecinde. Dersten paylaşılacak ortak veri örneklemi henüz elimde değil, o yüzden önce veri setinden bağımsız kısımlarla (model mimarisi, TLS sertifikaları, istemci kimlik doğrulama, federe öğrenme iskeleti, zehirleme/savunma mantığı) ilerliyorum. Veri elime geçince merkezi eğitim ve federe deneylerin gerçek sonuçlarını ekleyeceğim.
+Dersten paylaşılan ortak veri paketi (`FL_TLS_Ortak_Veri_v1`) elime geçti. E1 (merkezi eğitim) gerçek veriyle çalıştırıldı: test kümesinde %99.0 accuracy, %98.2 Attack Recall, %0.16 FPR (`results/e1_centralized.json`). Geri kalan deneyler (E2-E6) sırayla ekleniyor.
 
 ## Kurulum
 
@@ -26,14 +26,28 @@ pip install -r requirements.txt
 - `certs/` — TLS sertifikaları ve istemcilerin açık anahtarları (özel anahtarlar repoya dahil değil, bkz. `.gitignore`)
 - `keys/` — istemci özel anahtarları (repoya dahil DEĞİL)
 - `scripts/` — yardımcı script'ler ve testler
-- `data/` — veri seti (repoya dahil değil, CICIoT2023'ten ayrıca indirilmeli)
+- `data/FL_TLS_Ortak_Veri_v1/` — hocanın paylaştığı ortak veri paketi (repoya dahil DEĞİL, bkz. aşağıdaki "Veri setini yerleştirme")
 - `report/` — dönem ödevi raporu
 - `captures/` — TLS/şifresiz karşılaştırması için alınan ağ paket kayıtları (.pcap)
 - `results/` — deney çıktıları (tablolar, grafikler, test logları)
 
-## Çalıştırma
+## Veri setini yerleştirme
 
-Henüz gerçek veri yok, bu yüzden her şey sentetik veriyle test ediliyor. Gerçek veri gelince bu bölüm güncellenecek.
+Hocanın paylaştığı `FL_TLS_Ortak_Veri_v1` paketini (zip) açıp şu şekilde yerleştirin:
+```
+data/FL_TLS_Ortak_Veri_v1/
+├── README.md
+├── ortak_yapilandirma.json
+├── veri_yukle.py
+├── SHA256SUMS.txt
+└── veri/{train,val,test}.csv
+```
+Bütünlüğü doğrulayın:
+```bash
+cd data/FL_TLS_Ortak_Veri_v1 && sha256sum -c SHA256SUMS.txt && cd -
+```
+
+## Çalıştırma
 
 TLS sertifikalarını ve istemci anahtarlarını üret (bir kere yeterli):
 ```bash
@@ -46,10 +60,11 @@ TLS sertifikalarını ve istemci anahtarlarını üret (bir kere yeterli):
 python3 scripts/test_auth.py
 ```
 
-Merkezi (federe olmayan) eğitim, sentetik veriyle:
+Merkezi (federe olmayan) eğitim — E1 (gerçek veriyle):
 ```bash
-python3 -m src.centralized_train --synthetic
+python3 -m src.centralized_train --save-results results/e1_centralized.json
 ```
+(`--synthetic` eklenirse veri bağımsız boru hattı sağlık testi yapar.)
 
 Federe öğrenme sistemi (1 sunucu + 4 ayrı istemci süreci), sentetik veriyle:
 ```bash

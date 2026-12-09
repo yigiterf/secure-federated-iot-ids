@@ -1,0 +1,16 @@
+{
+  "test_metrics": {
+    "accuracy": 0.9902,
+    "precision": 0.9983733224888166,
+    "attack_recall": 0.982,
+    "f1": 0.9901189755999193,
+    "fpr": 0.0016,
+    "confusion_matrix": {
+      "tn": 2496,
+      "fp": 4,
+      "fn": 45,
+      "tp": 2455
+    }
+  },
+  "train_time_seconds": 1.7065916061401367
+}
