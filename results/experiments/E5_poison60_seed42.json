@@ -1,0 +1,30 @@
+{
+  "val_metrics_last_round": {
+    "loss": 0.05898960679769516,
+    "accuracy": 0.9866,
+    "precision": 1.0,
+    "attack_recall": 0.9732,
+    "f1": 0.9864180012162984,
+    "fpr": 0.0,
+    "confusion_matrix": {
+      "tn": 2500,
+      "fp": 0,
+      "fn": 67,
+      "tp": 2433
+    }
+  },
+  "test_metrics": {
+    "loss": 0.045345526188611984,
+    "accuracy": 0.9902,
+    "precision": 0.9995923359152059,
+    "attack_recall": 0.9808,
+    "f1": 0.9901070058550373,
+    "fpr": 0.0004,
+    "confusion_matrix": {
+      "tn": 2499,
+      "fp": 1,
+      "fn": 48,
+      "tp": 2452
+    }
+  }
+}
