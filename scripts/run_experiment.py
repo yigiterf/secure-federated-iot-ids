@@ -10,6 +10,7 @@ Tüm matris (E2-E6, E3-E6 için 3 tohum, E5/E6 için 3 oran):
     python scripts/run_experiment.py matrix
 """
 import argparse
+import os
 import subprocess
 import sys
 import time
@@ -42,8 +43,14 @@ def run_once(*, name, distribution, tls, strategy, poison_ratio, seed, address):
     print(f"\n=== Çalıştırılıyor: {name} (distribution={distribution}, tls={tls}, strategy={strategy}, "
           f"poison_ratio={poison_ratio}, seed={seed}) ===")
 
+    # Model çok küçük; GPU'ya hiç gerek yok. CUDA_VISIBLE_DEVICES="" ile bu süreçlerin
+    # makinedeki GPU'yu (başka bir işin kullanıyor olabileceği GPU'yu) hiç görmemesini
+    # sağlıyoruz - aksi halde 5 eşzamanlı süreç aynı GPU belleğine erişmeye çalışıp
+    # CUDA_ERROR_OUT_OF_MEMORY ile çökebiliyor.
+    cpu_only_env = {**os.environ, "CUDA_VISIBLE_DEVICES": ""}
+
     server_log = open(LOG_DIR / f"{name}_server.log", "w", encoding="utf-8")
-    server_proc = subprocess.Popen(server_args, cwd=ROOT, stdout=server_log, stderr=subprocess.STDOUT)
+    server_proc = subprocess.Popen(server_args, cwd=ROOT, stdout=server_log, stderr=subprocess.STDOUT, env=cpu_only_env)
     time.sleep(2)
 
     client_procs, client_logs = [], []
@@ -53,7 +60,7 @@ def run_once(*, name, distribution, tls, strategy, poison_ratio, seed, address):
             args += ["--poison-flip-ratio", str(poison_ratio)]
         log_f = open(LOG_DIR / f"{name}_client{cid}.log", "w", encoding="utf-8")
         client_logs.append(log_f)
-        client_procs.append(subprocess.Popen(args, cwd=ROOT, stdout=log_f, stderr=subprocess.STDOUT))
+        client_procs.append(subprocess.Popen(args, cwd=ROOT, stdout=log_f, stderr=subprocess.STDOUT, env=cpu_only_env))
 
     server_proc.wait()
     for p in client_procs:
@@ -117,7 +124,8 @@ if __name__ == "__main__":
     p_run.add_argument("--seed", type=int, default=42)
     p_run.add_argument("--address", default="127.0.0.1:8099")
 
-    sub.add_parser("matrix")
+    p_matrix = sub.add_parser("matrix")
+    p_matrix.add_argument("--resume", action="store_true", help="results/experiments/<isim>.json zaten varsa o koşuyu atla")
 
     args = parser.parse_args()
 
@@ -131,6 +139,10 @@ if __name__ == "__main__":
 
     elif args.cmd == "matrix":
         runs = build_matrix()
+        if args.resume:
+            before = len(runs)
+            runs = [r for r in runs if not (RESULTS_DIR / f"{r['name']}.json").exists()]
+            print(f"--resume: {before - len(runs)} koşu zaten tamamlanmış, atlanıyor.")
         print(f"Toplam {len(runs)} koşu çalıştırılacak.")
         failures = []
         for i, run_cfg in enumerate(runs):

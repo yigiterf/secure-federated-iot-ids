@@ -6,6 +6,7 @@ verilirse (yalnızca 1 numaralı istemci için anlamlı; Aşama D), eğitimden �
 kendi yerel etiketlerinin bir kısmını kasıtlı olarak bozar.
 """
 import argparse
+import sys
 from pathlib import Path
 
 import flwr as fl
@@ -104,7 +105,21 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--poison-flip-ratio", type=float, default=0.0)
     parser.add_argument("--ca-cert", default=None, help="TLS kullanılacaksa certs/ca.pem yolu")
+    parser.add_argument("--private-key", default=None, help="Verilirse, Flower'a bağlanmadan önce --auth-port'taki sunucuda imzalı kimlik kanıtlanır (Aşama C2)")
+    parser.add_argument("--auth-host", default=None, help="Verilmezse --server-address'in host kısmı kullanılır")
+    parser.add_argument("--auth-port", type=int, default=None)
     args = parser.parse_args()
+
+    if args.private_key and args.auth_port is not None:
+        from src.auth.network_auth import authenticate_over_network
+
+        auth_host = args.auth_host or args.server_address.split(":")[0]
+        client_id_str = f"client_{args.client_id}"
+        allowed, reason = authenticate_over_network(auth_host, args.auth_port, client_id_str, args.private_key)
+        if not allowed:
+            print(f"[{client_id_str}] KİMLİK DOĞRULAMA REDDEDİLDİ: {reason} - Flower'a bağlanılmayacak.")
+            sys.exit(1)
+        print(f"[{client_id_str}] Kimlik doğrulama BAŞARILI, Flower sunucusuna bağlanılıyor...")
 
     cfg = load_official_config()
     client = AttackDetectorClient(args.client_id, cfg, args.distribution, args.seed, args.poison_flip_ratio)

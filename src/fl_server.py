@@ -109,11 +109,20 @@ if __name__ == "__main__":
     parser.add_argument("--server-cert", default=None)
     parser.add_argument("--server-key", default=None)
     parser.add_argument("--results-path", default=None, help="Nihai val/test metriklerinin kaydedileceği JSON dosyası")
+    parser.add_argument("--auth-port", type=int, default=None, help="Verilirse, gerçek istemciler Flower'a bağlanmadan önce bu TCP portunda imzalı kimlik doğrulamasından geçmek zorunda kalır (Aşama C2)")
+    parser.add_argument("--auth-registry", default="configs/authorized_clients.json")
     args = parser.parse_args()
 
     cfg = load_official_config()
     verify_integrity(cfg)
     num_rounds = args.num_rounds or cfg["federated"]["num_rounds"]
+
+    if args.auth_port is not None:
+        from src.auth.network_auth import start_auth_server_background
+
+        auth_host = args.server_address.split(":")[0] or "0.0.0.0"
+        start_auth_server_background(auth_host, args.auth_port, args.auth_registry, str(ROOT))
+        print(f"İstemci kimlik doğrulama kapısı açık: {auth_host}:{args.auth_port}")
 
     certificates = None
     if args.ca_cert and args.server_cert and args.server_key:

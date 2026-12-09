@@ -1,0 +1,72 @@
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.server.start_server() is deprecated.
+	Instead, use the `flower-superlink` CLI command to start a SuperLink as shown below:
+
+		$ flower-superlink --insecure
+
+	To view usage and all available options, run:
+
+		$ flower-superlink --help
+
+	Using `start_server()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[92mINFO [0m:      Starting Flower server, config: num_rounds=2, no round_timeout
+[92mINFO [0m:      Flower ECE: gRPC server running (2 rounds), SSL is disabled
+[92mINFO [0m:      [INIT]
+[92mINFO [0m:      Requesting initial parameters from one random client
+[92mINFO [0m:      Received initial parameters from one random client
+[92mINFO [0m:      Starting evaluation of initial global parameters
+[92mINFO [0m:      initial parameters (loss, other metrics): 0.708751380443573, {'val_loss': 0.708751380443573, 'val_accuracy': 0.4152, 'val_precision': 0.44074902179988823, 'val_attack_recall': 0.6308, 'val_f1': 0.518920697597894, 'val_fpr': 0.8004}
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 1]
+[92mINFO [0m:      configure_fit: strategy sampled 4 clients (out of 4)
+[92mINFO [0m:      aggregate_fit: received 4 results and 0 failures
+[93mWARNING [0m:   No fit_metrics_aggregation_fn provided
+[92mINFO [0m:      fit progress: (1, 0.07929912954568863, {'val_loss': 0.07929912954568863, 'val_accuracy': 0.9826, 'val_precision': 0.9930527176134042, 'val_attack_recall': 0.972, 'val_f1': 0.9824135839902971, 'val_fpr': 0.0068}, 33.736858285999915)
+[92mINFO [0m:      configure_evaluate: no clients selected, skipping evaluation
+[92mINFO [0m:      
+[92mINFO [0m:      [ROUND 2]
+[92mINFO [0m:      configure_fit: strategy sampled 4 clients (out of 4)
+[92mINFO [0m:      aggregate_fit: received 4 results and 0 failures
+[92mINFO [0m:      fit progress: (2, 0.06291227042675018, {'val_loss': 0.06291227042675018, 'val_accuracy': 0.9862, 'val_precision': 1.0, 'val_attack_recall': 0.9724, 'val_f1': 0.9860068951531129, 'val_fpr': 0.0, 'test_loss': 0.0460311695933342, 'test_accuracy': 0.99, 'test_precision': 0.9995921696574225, 'test_attack_recall': 0.9804, 'test_f1': 0.9899030694668821, 'test_fpr': 0.0004, 'test_confusion_matrix': {'tn': 2499, 'fp': 1, 'fn': 49, 'tp': 2451}}, 60.313028093001776)
+[92mINFO [0m:      configure_evaluate: no clients selected, skipping evaluation
+[92mINFO [0m:      
+[92mINFO [0m:      [SUMMARY]
+[92mINFO [0m:      Run finished 2 round(s) in 60.31s
+[92mINFO [0m:      	History (loss, centralized):
+[92mINFO [0m:      		round 0: 0.708751380443573
+[92mINFO [0m:      		round 1: 0.07929912954568863
+[92mINFO [0m:      		round 2: 0.06291227042675018
+[92mINFO [0m:      	History (metrics, centralized):
+[92mINFO [0m:      	{'test_accuracy': [(2, 0.99)],
+[92mINFO [0m:      	 'test_attack_recall': [(2, 0.9804)],
+[92mINFO [0m:      	 'test_confusion_matrix': [(2, {'fn': 49, 'fp': 1, 'tn': 2499, 'tp': 2451})],
+[92mINFO [0m:      	 'test_f1': [(2, 0.9899030694668821)],
+[92mINFO [0m:      	 'test_fpr': [(2, 0.0004)],
+[92mINFO [0m:      	 'test_loss': [(2, 0.0460311695933342)],
+[92mINFO [0m:      	 'test_precision': [(2, 0.9995921696574225)],
+[92mINFO [0m:      	 'val_accuracy': [(0, 0.4152), (1, 0.9826), (2, 0.9862)],
+[92mINFO [0m:      	 'val_attack_recall': [(0, 0.6308), (1, 0.972), (2, 0.9724)],
+[92mINFO [0m:      	 'val_f1': [(0, 0.518920697597894),
+[92mINFO [0m:      	            (1, 0.9824135839902971),
+[92mINFO [0m:      	            (2, 0.9860068951531129)],
+[92mINFO [0m:      	 'val_fpr': [(0, 0.8004), (1, 0.0068), (2, 0.0)],
+[92mINFO [0m:      	 'val_loss': [(0, 0.708751380443573),
+[92mINFO [0m:      	              (1, 0.07929912954568863),
+[92mINFO [0m:      	              (2, 0.06291227042675018)],
+[92mINFO [0m:      	 'val_precision': [(0, 0.44074902179988823), (1, 0.9930527176134042), (2, 1.0)]}
+[92mINFO [0m:      
+İstemci kimlik doğrulama kapısı açık: 127.0.0.1:8397
+[ROUND 0] val: loss=0.7088 acc=0.4152 attack_recall=0.6308 fpr=0.8004
+[ROUND 1] val: loss=0.0793 acc=0.9826 attack_recall=0.9720 fpr=0.0068
+[ROUND 2] val: loss=0.0629 acc=0.9862 attack_recall=0.9724 fpr=0.0000
+=== NİHAİ TEST SONUÇLARI ===
+  loss: 0.0460311695933342
+  accuracy: 0.99
+  precision: 0.9995921696574225
+  attack_recall: 0.9804
+  f1: 0.9899030694668821
+  fpr: 0.0004
+  confusion_matrix: {'tn': 2499, 'fp': 1, 'fn': 49, 'tp': 2451}
