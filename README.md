@@ -9,7 +9,7 @@ Federe öğrenme çatısı: [Flower](https://flower.ai/).
 
 ## Durumu
 
-E1-E6 deney matrisinin tamamı (25 federe koşu dahil) gerçek veriyle tamamlandı. Özet sonuçlar `results/summary.md`, grafikler `report/figures/`, tam rapor `report/rapor.md` içinde. İstemci kimlik doğrulaması hem izole hem gerçek TCP soketi + Flower üzerinden uçtan uca doğrulandı. Kalan: Wireshark/tshark paket yakalama kanıtı (tshark kurulumu bekleniyor).
+E1-E6 deney matrisinin tamamı (25 federe koşu dahil) gerçek veriyle tamamlandı. Özet sonuçlar `results/summary.md`, grafikler `report/figures/`, tam rapor `report/rapor.md` içinde. İstemci kimlik doğrulaması hem izole hem gerçek TCP soketi + Flower üzerinden uçtan uca doğrulandı. Paket yakalama kanıtları (şifresiz/TLS, 2 ve 10 turluk) `captures/` altında; ağ/işletim ölçümleri `results/network_ops_measurements.md` içinde.
 
 ## Kurulum
 
@@ -87,6 +87,14 @@ E2-E6 deney matrisinin tamamını çalıştırma (25 koşu; `--resume` yarım ka
 python3 scripts/run_experiment.py matrix --resume
 python3 scripts/aggregate_results.py      # ortalama±std özet tablosu
 python3 scripts/make_plots.py             # report/figures/ altına grafikler
+```
+
+Ağ/işletim ölçümleri (veri miktarı + çalışma süresi), gerçek süreçlerle kimlik reddi testi ve rapor PDF'i:
+```bash
+ROUNDS=10 ./scripts/capture_traffic.sh plaintext && ROUNDS=10 ./scripts/capture_traffic.sh tls
+python3 scripts/measure_network.py        # results/network_ops_measurements.md
+./scripts/test_auth_fl_clients.sh         # results/auth_negative_logs/
+python3 scripts/build_report_pdf.py       # report/rapor.pdf
 ```
 
 ## Rapor

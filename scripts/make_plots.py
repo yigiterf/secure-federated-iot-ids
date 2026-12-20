@@ -118,7 +118,87 @@ def plot_comparison_bars():
     print("Kaydedildi: e3_e6_comparison.png")
 
 
+SEED_RE = re.compile(r"_seed\d+$")
+
+CM_GROUPS = [
+    ("E2_plaintext_iid", "E2\nşifresiz IID"), ("E3_iid_tls", "E3\nTLS IID"), ("E4_noniid_tls", "E4\nTLS Non-IID"),
+    ("E5_poison30", "E5\nzehir %30"), ("E5_poison60", "E5\nzehir %60"), ("E5_poison100", "E5\nzehir %100"),
+    ("E6_defense_poison30", "E6\nsavunma %30"), ("E6_defense_poison60", "E6\nsavunma %60"),
+    ("E6_defense_poison100", "E6\nsavunma %100"),
+]
+
+
+def plot_all_confusion_matrices():
+    """E1-E6'nın her biri için test karışıklık matrisi (tohumlar arası ortalama sayım)."""
+    runs = {}
+    for path in sorted((ROOT / "results" / "experiments").glob("*.json")):
+        cm = json.loads(path.read_text(encoding="utf-8"))["test_metrics"]["confusion_matrix"]
+        runs.setdefault(SEED_RE.sub("", path.stem), []).append([[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]])
+    e1 = json.loads((ROOT / "results" / "e1_centralized.json").read_text(encoding="utf-8"))["test_metrics"]["confusion_matrix"]
+
+    panels = [("E1\nmerkezi", np.array([[e1["tn"], e1["fp"]], [e1["fn"], e1["tp"]]], dtype=float), 1)]
+    for key, label in CM_GROUPS:
+        panels.append((label, np.mean(runs[key], axis=0), len(runs[key])))
+
+    fig, axes = plt.subplots(2, 5, figsize=(13, 5.6))
+    for ax, (label, m, n) in zip(axes.ravel(), panels):
+        ax.imshow(m, cmap="Blues", vmin=0, vmax=2500)
+        for i in range(2):
+            for j in range(2):
+                ax.text(j, i, f"{m[i, j]:.0f}" if n == 1 else f"{m[i, j]:.1f}", ha="center", va="center",
+                        color="white" if m[i, j] > 1250 else "black", fontsize=10)
+        ax.set_xticks([0, 1]); ax.set_yticks([0, 1])
+        ax.set_xticklabels(["Normal", "Saldırı"], fontsize=8)
+        ax.set_yticklabels(["Normal", "Saldırı"], fontsize=8)
+        ax.set_title(label + (f"  (n={n})" if n > 1 else ""), fontsize=9)
+        ax.set_xlabel("Tahmin", fontsize=8)
+        ax.set_ylabel("Gerçek", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "all_confusion_matrices.png", dpi=150)
+    plt.close(fig)
+    print("Kaydedildi: all_confusion_matrices.png")
+
+
+def plot_all_learning_curves():
+    """Tüm deneylerin tur bazlı doğrulama (val) eğrileri; çok tohumlu deneylerde tohum ortalaması."""
+    series = {}
+    for log in sorted((ROOT / "results" / "experiment_logs").glob("*_server.log")):
+        name = log.stem[: -len("_server")]
+        if name.startswith("TIMING"):
+            continue
+        rounds, loss, acc, recall, fpr = parse_round_log(log)
+        if len(rounds) == 11:
+            series.setdefault(SEED_RE.sub("", name), []).append((loss, acc, recall, fpr))
+
+    style = {
+        "E2_plaintext_iid": ("E2 şifresiz", "#7f7f7f", "-"), "E3_iid_tls": ("E3 TLS IID", "#1f77b4", "-"),
+        "E4_noniid_tls": ("E4 TLS Non-IID", "#2ca02c", "-"),
+        "E5_poison30": ("E5 zehir %30", "#ff7f0e", "--"), "E5_poison60": ("E5 zehir %60", "#e6550d", "-."),
+        "E5_poison100": ("E5 zehir %100", "#a63603", ":"),
+        "E6_defense_poison30": ("E6 savunma %30", "#9467bd", "--"), "E6_defense_poison60": ("E6 savunma %60", "#756bb1", "-."),
+        "E6_defense_poison100": ("E6 savunma %100", "#54278f", ":"),
+    }
+    titles = ["Doğrulama kaybı (loss)", "Doğrulama Accuracy", "Doğrulama Attack Recall", "Doğrulama FPR"]
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7))
+    for key, (label, color, ls) in style.items():
+        mean = np.mean(series[key], axis=0)
+        for k, ax in enumerate(axes.ravel()):
+            ax.plot(range(1, 11), mean[k][1:], ls=ls, color=color, marker="o", markersize=2.5, lw=1.5, label=label)
+    for ax, t in zip(axes.ravel(), titles):
+        ax.set_title(t, fontsize=10)
+        ax.set_xlabel("Federe tur", fontsize=9)
+        ax.grid(alpha=0.3)
+    axes[0, 1].legend(fontsize=7, ncol=2, loc="lower right")
+    fig.suptitle("Tur bazlı öğrenme eğrileri (tur 1-10; tur 0 = eğitimsiz başlangıç; çok tohumlu deneylerde ortalama)", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "all_learning_curves.png", dpi=150)
+    plt.close(fig)
+    print("Kaydedildi: all_learning_curves.png")
+
+
 if __name__ == "__main__":
     plot_learning_curves()
     plot_e1_confusion_matrix()
     plot_comparison_bars()
+    plot_all_confusion_matrices()
+    plot_all_learning_curves()

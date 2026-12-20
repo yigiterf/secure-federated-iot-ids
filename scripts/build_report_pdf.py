@@ -17,18 +17,21 @@ PDF_PATH = REPORT_DIR / "rapor.pdf"
 
 CSS = """
 <style>
-  @page { size: A4; margin: 2cm; }
-  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11pt; line-height: 1.5; color: #1a1a1a; }
-  h1 { font-size: 20pt; border-bottom: 2px solid #333; padding-bottom: 6px; }
-  h2 { font-size: 15pt; margin-top: 28px; border-bottom: 1px solid #999; padding-bottom: 3px; }
-  h3 { font-size: 12.5pt; margin-top: 20px; }
-  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 9.5pt; }
-  th, td { border: 1px solid #999; padding: 4px 8px; text-align: left; }
+  @page { size: A4; margin: 1.6cm 1.7cm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #1a1a1a; }
+  h1 { font-size: 17pt; margin: 0 0 6px; border-bottom: 2px solid #333; padding-bottom: 4px; }
+  h2 { font-size: 12.5pt; margin: 14px 0 5px; border-bottom: 1px solid #999; padding-bottom: 2px; }
+  h3 { font-size: 10.5pt; margin: 10px 0 4px; }
+  p { margin: 4px 0 6px; }
+  ul, ol { margin: 3px 0 6px; padding-left: 20px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; font-size: 8.8pt; }
+  th, td { border: 1px solid #999; padding: 2px 5px; text-align: left; }
   th { background: #eee; }
-  code { background: #f2f2f2; padding: 1px 4px; border-radius: 3px; font-size: 9.5pt; }
-  pre { background: #f2f2f2; padding: 8px; border-radius: 4px; overflow-x: auto; font-size: 8.5pt; white-space: pre-wrap; word-break: break-all; }
-  img { max-width: 100%; display: block; margin: 10px auto; }
+  code { background: #f2f2f2; padding: 0 3px; border-radius: 3px; font-size: 8.4pt; }
+  pre { background: #f2f2f2; padding: 5px 7px; border-radius: 4px; font-size: 8.2pt; white-space: pre-wrap; word-break: break-all; margin: 5px 0; }
+  img { max-width: 100%; max-height: 9.2cm; object-fit: contain; display: block; margin: 6px auto; }
   blockquote { border-left: 3px solid #ccc; padding-left: 10px; color: #444; }
+  tr, img, pre { page-break-inside: avoid; }
 </style>
 """
 

@@ -2,7 +2,7 @@
 
 Bu proje 3 kişi arasında, ödevin kendi aşama yapısına (A, B/C, C2, D, E) sadık kalarak, **mantıksal olarak bütün** 3 parçaya bölündü. Herkes kendi parçasını derinlemesine öğrenecek, ama sözlü savunmada "genel akışı" da bilmesi gerektiği için önce ortak bir temel okuma var.
 
-**Yük dengesi (gerçek kod satırı sayısına göre, `wc -l` ile ölçüldü):** Kişi 1 — 550 satır, Kişi 2 — 618 satır, Kişi 3 — 514 satır (toplam 1682 satır arasında en fazla ~%17 fark). İlk bölüşümde Kişi 3 (federe sistem + saldırı/savunma + TÜM deney orkestrasyonu) Kişi 1'in neredeyse 3 katı yük taşıyordu; `aggregate_results.py`, `make_plots.py` ve `build_report_pdf.py` (sonuç analizi/raporlama — "veri" temasına Kişi 1'in işine daha yakın) Kişi 3'ten Kişi 1'e taşınarak dengelendi.
+**Yük dengesi (gerçek kod satırı sayısına göre, `wc -l` ile ölçüldü):** Kişi 1 — 633 satır, Kişi 2 — 679 satır, Kişi 3 — 640 satır (toplam 1952 satır arasında en fazla ~%7 fark; rapor eksikleri tamamlanırken eklenen script'lerle yeniden ölçüldü). İlk bölüşümde Kişi 3 (federe sistem + saldırı/savunma + TÜM deney orkestrasyonu) Kişi 1'in neredeyse 3 katı yük taşıyordu; `aggregate_results.py`, `make_plots.py` ve `build_report_pdf.py` (sonuç analizi/raporlama — "veri" temasına Kişi 1'in işine daha yakın) Kişi 3'ten Kişi 1'e taşınarak dengelendi.
 
 ## Herkesin önce okuması gereken (ortak temel)
 
@@ -27,7 +27,7 @@ Bunları okuduktan sonra, aşağıdaki kendi bölümünüze geçin.
 | `src/metrics.py` | Accuracy/Precision/Attack Recall/F1/FPR hesaplama |
 | `src/centralized_train.py` | Aşama A: merkezi (tek bilgisayarda) eğitim — E1 deneyinin kodu |
 | `scripts/aggregate_results.py` | 25 deney sonucunu (JSON) toplayıp ortalama±std tablosu üreten script |
-| `scripts/make_plots.py` | Log dosyalarından grafik üreten script |
+| `scripts/make_plots.py` | Log ve sonuç dosyalarından grafik üretir (tüm deneyler için karışıklık matrisi ve tur eğrileri dahil) |
 | `scripts/build_report_pdf.py` | Raporu Markdown'dan PDF'e çeviren script |
 | `data/FL_TLS_Ortak_Veri_v1/` | Hocanın verdiği gerçek veri paketi (README, ortak_yapilandirma.json, train/val/test.csv) |
 
@@ -71,7 +71,8 @@ python scripts/make_plots.py
 | `scripts/test_auth.py` | 4 pozitif + 3 negatif kimlik doğrulama testi (izole) |
 | `scripts/test_network_auth.py` | Aynı testler, gerçek TCP soketi üzerinden |
 | `scripts/test_tls_rejection.sh` | Yanlış sertifikayla bağlantının reddedildiğini kanıtlayan test |
-| `scripts/capture_traffic.sh` | Wireshark/tshark ile şifresiz vs TLS paket yakalama |
+| `scripts/capture_traffic.sh` | Wireshark/tshark ile şifresiz vs TLS paket yakalama (`ROUNDS=10` ile tam deney uzunluğunda) |
+| `scripts/test_auth_fl_clients.sh` | 3 negatif kimlik senaryosunu gerçek `fl_server`/`fl_client` süreçleriyle çalıştırıp istemci çıktısı + sunucu günlüğü üretir |
 
 ### İlgili notlar
 - [`01_asama_c2_auth_implementasyon.md`](01_asama_c2_auth_implementasyon.md)
@@ -95,7 +96,9 @@ python scripts/make_plots.py
 python scripts/test_auth.py
 python scripts/test_network_auth.py
 ./scripts/test_tls_rejection.sh
+./scripts/test_auth_fl_clients.sh
 ./scripts/capture_traffic.sh tls
+ROUNDS=10 ./scripts/capture_traffic.sh tls   # veri miktarı ölçümü için
 ```
 
 ---
@@ -113,6 +116,7 @@ python scripts/test_network_auth.py
 | `src/poisoning.py` | Etiket çevirme (label flipping) saldırısı |
 | `src/defense.py` | FedAvg ve coordinate-wise medyan toplulaştırma |
 | `scripts/run_experiment.py` | E2-E6 deney matrisini (25 koşu) otomatik çalıştıran orkestratör |
+| `scripts/measure_network.py` | Ağ/işletim ölçümleri: pcap'ten gönderilen/alınan veri miktarı, loglardan çalışma süresi, kuramsal model boyutuyla karşılaştırma |
 | `results/` | Tüm deney çıktıları (JSON sonuçlar, loglar) |
 
 ### İlgili notlar
@@ -128,11 +132,13 @@ Federe öğrenme turu (fit → aggregate_fit → evaluate_fn döngüsü), FedAvg
 - Neden zehirlemenin (4 istemciden 1'i, %100 oranında bile) etkisinin çok küçük kaldığı (3 dürüst istemcinin ortalamayı/medyanı baskılaması).
 - Medyan savunmasının FedAvg'den farkı ve neden daha dayanıklı olduğu.
 - 25 deneyin (`run_experiment.py matrix`) nasıl otomatik, ayrı süreçler olarak çalıştırıldığı (sonuçların tabloya/grafiğe dönüştürülmesi Kişi 1'in işi — ama sonuç JSON'larının nereden geldiğini sen üretiyorsun).
+- Ağ/işletim ölçümleri: 10 turda ≈770-790 KiB yük/yön (4.673 parametre × 4 bayt = 18,3 KiB × aktarım sayısına ~%5 yakın), TLS'in toplam trafiğe etkisi %+1,6, FedAvg ≈ medyan süre (18,8 vs 17,3 sn).
 
 ### Canlı gösterebileceğin komutlar
 ```bash
 ./scripts/test_fl_local.sh --tls
 python scripts/run_experiment.py run --name demo --distribution iid --tls --seed 42
+python scripts/measure_network.py
 ```
 
 ---

@@ -11,6 +11,7 @@ Bu çalışmada, birbirinden bağımsız dört kurumun kendi IoT ağ trafiği ka
 ## 2. Tehdit Modeli
 
 **Varsayımlar:**
+
 - Koordinatör sunucu dürüst fakat meraklıdır (honest-but-curious): protokolü doğru uygular, ancak eline geçen veriyi inceleyebilir. Bu yüzden istemciler ham veri değil, yalnızca model ağırlıklarını gönderir.
 - Doğrulama (`val.csv`) ve test (`test.csv`) kümeleri yalnızca koordinatör sunucuda tutulur; istemcilere hiçbir zaman dağıtılmaz ve eğitimde kullanılmaz. Bu, hem federe öğrenmenin veri paylaşmama ilkesiyle hem de ödevin "test kümesine model/savunma seçimi için başvurulmaz" şartıyla uyumludur.
 - Ağ üzerindeki bir saldırgan (man-in-the-middle), şifresiz iletişimde trafiği dinleyebilir; TLS bu saldırıya karşı savunma sağlar.
@@ -64,9 +65,8 @@ Bu çalışmada, birbirinden bağımsız dört kurumun kendi IoT ağ trafiği ka
 | FPR | 0.0016 |
 | Eğitim süresi | 1.71 sn (10 epoch, CPU) |
 
-Karışıklık matrisi (test, 5.000 kayıt): 2496 doğru Normal, 4 yanlış Saldırı (FP), 45 kaçırılan Saldırı (FN), 2455 doğru Saldırı.
+Karışıklık matrisi (test, 5.000 kayıt): 2496 doğru Normal, 4 yanlış Saldırı (FP), 45 kaçırılan Saldırı (FN), 2455 doğru Saldırı. Tüm deneylerin karışıklık matrisleri Bölüm 5.6'dadır.
 
-![Şekil 1 - E1 karışıklık matrisi](figures/e1_confusion_matrix.png)
 
 ### 5.2 E2-E4 — Federe öğrenme (şifresiz / TLS, IID / Non-IID)
 
@@ -108,7 +108,7 @@ Her iki bölme de `src/data_prep.py`'deki `partition_iid`/`partition_non_iid` fo
 | %60 | 3 | 0.9905 ± 0.0002 | 0.9996 ± 0.0000 | 0.9813 ± 0.0004 | 0.9904 ± 0.0002 | 0.0004 ± 0.0000 |
 | %100 | 3 | 0.9901 ± 0.0001 | 1.0000 ± 0.0000 | 0.9803 ± 0.0002 | 0.9900 ± 0.0001 | 0.0000 ± 0.0000 |
 
-**Temiz modele (E3) göre fark anlamlı değildir.** En kötü durumda (%100 etiket değiştirme) Attack Recall, temiz modelin (0.9816 ± 0.0000) yalnızca 0.0013 altında (0.9803 ± 0.0002) kalmıştır — bu fark, E3'ün kendi tohumlar-arası standart sapmasıyla (0.0000) kıyaslandığında istatistiksel olarak gözle görülür olsa da, mutlak büyüklük açısından ihmal edilebilir düzeydedir ve pratikte sistemin saldırı tespit başarısını tehlikeye atmamaktadır. Nedeni Bölüm 7-iii'te tartışılmıştır.
+**Temiz modele (E3) göre fark küçük, ancak tohum değişkenliğinin üstündedir.** E3'te Attack Recall üç tohumda da 0.9816'dır (std 0.0000); %100 etiket değiştirmede 0.9803 ± 0.0002'ye düşer (Δ = −0.0013; 2.500 saldırı kaydında kaçırılan saldırı ortalama 46,0 → 49,3). Fark rastlantısal dalgalanma değildir: tohumlar arası değişkenliği aşar ve orana göre sıralıdır (kaçırılan saldırı: %30'da 46,7, %60'ta 46,7, %100'de 49,3); doğrulama eğrilerinde de her turda aynı sıra görülür (Şekil 2). Mutlak etki ise küçüktür ve tespit başarısını pratikte tehlikeye atmaz. %100'de FPR'ın 0'a inmesi de tutarlıdır: zehirli istemci modeli "Normal" demeye iten bir kayma yaratır (daha az alarm → daha az yanlış alarm, biraz daha çok kaçırılan saldırı). Not: n=3 küçük bir örneklemdir, resmî bir anlamlılık testi yapılmamıştır. Nedeni Bölüm 7-iii'te tartışılmıştır.
 
 ### 5.5 E6 — Savunma (coordinate-wise medyan)
 
@@ -120,40 +120,33 @@ Her iki bölme de `src/data_prep.py`'deki `partition_iid`/`partition_non_iid` fo
 
 Medyan savunması, her oranda Attack Recall'u tam olarak temiz model (E3) düzeyine (0.9816) geri getirmiştir — E5'teki zaten küçük olan kaymayı da ortadan kaldırmıştır. Savunmanın temiz veride (poisoning yokken de) ek bir performans kaybına yol açmadığı, E6 sonuçlarının E3/E4 ile pratik olarak örtüşmesinden görülmektedir.
 
-![Şekil 2 - Tur bazlı öğrenme eğrileri (temiz / zehirli / savunmalı)](figures/learning_curves.png)
+### 5.6 Karışıklık matrisleri (E1-E6)
 
-![Şekil 3 - E3-E6 karşılaştırması (Attack Recall ve FPR, ortalama±std)](figures/e3_e6_comparison.png)
+Şekil 1, her deney için test kümesindeki (5.000 kayıt: 2.500 Normal / 2.500 Saldırı) karışıklık matrisini gösterir; E3-E6'da değerler tohumların ortalama sayımıdır. Tüm deneylerde köşegen dışı değerler küçüktür: yanlış alarm (FP) 0-4, kaçırılan saldırı (FN) 45-49,3.
+
+![Şekil 1 - Tüm deneyler için test karışıklık matrisleri (n=3 olanlarda tohum ortalaması)](figures/all_confusion_matrices.png)
+
+### 5.7 Tur bazlı öğrenme eğrileri
+
+Şekil 2, tüm deneylerin doğrulama (val) kaybı, Accuracy, Attack Recall ve FPR eğrilerini turlara göre verir (tur 0 eğitimsiz başlangıçtır, doğruluk ≈%50). Tüm federe deneyler 1. turda %98'in üzerine çıkar ve 3-4. turda düzleşir. Non-IID (E4) ilk turda daha yavaştır (Accuracy 0.980, FPR 0.012) ve 3. turdan itibaren IID eğrilerine yetişir. E5 eğrilerinde (turuncu-kahve) zehirleme oranıyla sıralı biçimde daha yüksek kayıp (%100: ≈0,064; temiz: ≈0,055) ve daha düşük Attack Recall görülür; E6 (mor) eğrileri ise temiz E2/E3 eğrilerinin üstüne oturur.
+
+![Şekil 2 - Tur bazlı öğrenme eğrileri, tüm deneyler](figures/all_learning_curves.png)
+
+<img src="figures/e3_e6_comparison.png" alt="Şekil 3" style="width:80%">
+
+*Şekil 3 - E3-E6 karşılaştırması (Attack Recall ve FPR, ortalama ± std).*
 
 ## 6. Ağ Güvenliği: TLS, Sertifika Doğrulama ve İstemci Kimlik Doğrulama
 
-### 6.1 Paket Analizi
+### 6.1 Paket analizi
 
-Flower'ın kendi uygulama-katmanı günlükleri, şifresiz ve TLS modlar arasındaki farkı doğrudan gösteriyor:
+Flower günlükleri modu doğrular: şifresiz çalıştırmada `SSL is disabled`, TLS'te `SSL is enabled`. İki mod için `scripts/capture_traffic.sh` ile loopback arayüzünde (`lo`) gerçek `tshark` yakalaması alınmıştır: 2 turluk açıklamalı kanıt kayıtları (`captures/plaintext_capture.pcapng` 180 paket, `captures/tls_capture.pcapng` 184 paket; açıklamalar `captures/evidence.txt`) ve veri miktarı ölçümü için 10 turluk iki kayıt (`captures/*_10rounds.pcapng`).
 
-```
-E2 (şifresiz): Flower ECE: gRPC server running (10 rounds), SSL is disabled
-E3 (TLS)     : Flower ECE: gRPC server running (10 rounds), SSL is enabled
-```
+**Şifresiz yakalama (paket 11, HTTP/2 HEADERS):** gRPC servis/metot adı çözümleme gerekmeden ham baytlarda ASCII okunur: `.../flwr.proto.FlowerService/Join...`. Protokol hiyerarşisi `tcp → http2/grpc`tir (tshark, HTTP/2 bağlantı önekini tanıdığı için `Decode As` gerekmedi).
 
-Her iki senaryo için de (`scripts/capture_traffic.sh plaintext|tls`) loopback arayüzünde (`lo`), ilgili portu hedefleyen gerçek bir `tshark` yakalaması alınmıştır (2 federe tur, 4 istemci). Kayıtlar: `captures/plaintext_capture.pcapng` (180 paket) ve `captures/tls_capture.pcapng` (184 paket); ham kanıt metni `captures/evidence.txt`.
+**TLS yakalama:** Client Hello TLS 1.3 ve 1.2 destekler; Server Hello TLS 1.3 ve `TLS_AES_128_GCM_SHA256` seçer; sonraki tüm paketler opak `Application Data`dır (`Encrypted Application Data: ccfd078a6df1...`), hiyerarşi `tcp → tls`dir.
 
-**Şifresiz yakalamadan (paket 11, HTTP/2 HEADERS çerçevesi):** gRPC servis/metot adı, hiçbir çözümleme gerekmeden doğrudan ham baytlarda ASCII olarak görülüyor:
-```
-.../flwr.proto.FlowerService/Join...
-```
-Protokol hiyerarşisi özeti de trafiğin `tcp → http2/grpc` olarak otomatik çözümlendiğini gösteriyor (tshark `Decode As` gerekmeden tanıdı, çünkü HTTP/2 bağlantı önekini (connection preface) tanıyor).
-
-**TLS yakalamadan:** İstemcinin Client Hello'su TLS 1.3 ve TLS 1.2 desteğini bildiriyor (`Supported Version: TLS 1.3 (0x0304)`); sunucu Server Hello'da **TLS 1.3**'e yükseltip `TLS_AES_128_GCM_SHA256` şifre paketini seçiyor. Bundan sonraki TÜM paketler `Application Data` olarak etiketleniyor ve içerik tamamen opak:
-```
-Encrypted Application Data: ccfd078a6df11538499b14316c44bb58d670e73fe399b1f99bae...
-```
-Protokol hiyerarşisi özeti `tcp → tls` gösteriyor; HTTP2/gRPC artık görünmüyor çünkü TLS kayıtlarının (record) içine gömülü.
-
-Bu iki yakalama, Bölüm 6.1'in başında yazılan iddiayı (Protobuf'un yapısal okunabilirliği ile TLS'in kriptografik korumasının farkı) doğrudan kanıtlıyor: aynı uygulama protokolü (Flower/gRPC), şifresiz modda ham baytlarda okunabilirken, TLS ile sarıldığında anahtarsız hiçbir şekilde çözülemiyor.
-
-**Şifresiz taşımadaki uygulama içeriğinin incelenebilirliği:** Flower, istemci-sunucu iletişimini gRPC/Protobuf üzerinden taşır. Protobuf, insan tarafından doğrudan okunamayan ikili bir serileştirme biçimidir; ancak bu, "şifreli" olduğu anlamına gelmez. gRPC/HTTP2 çerçevesinin (frame) yapısı (başlıklar, mesaj uzunlukları, alan numaraları) sabit ve belgelenmiş bir protokole uyduğu için, Protobuf şemasını bilen biri (ya da bilmeden "en düşük varyete kodlama" sezgisel çözümüyle) mesaj içeriğini (model ağırlıkları, istemci kimlikleri, metrikler) ayrıştırabilir. Nitekim Wireshark/tshark'ın HTTP2 çözümleyicisi, şifresiz bir yakalamada gRPC çerçevelerini otomatik ayrıştırabilmektedir (`Decode As → HTTP2`). **Paket içeriğinin ilk bakışta "anlamsız bayt dizisi" gibi görünmesi, şifreli olduğunun kanıtı değildir** — Protobuf kodlamasının kendisi bir şifreleme değil, bir serileştirme biçimidir ve yapısı bellidir.
-
-**TLS bağlantısındaki koruma:** TLS 1.2/1.3 el sıkışması sonrasında kurulan simetrik şifreleme (AES-GCM gibi), uygulama verisini (gRPC çerçeveleri dahil) kriptografik olarak şifreler; anahtar olmadan içerik istatistiksel olarak ayırt edilemez hale gelir. Bu, Protobuf'un yapısal okunabilirliğinden temelde farklıdır: biri "formatı bilinen ama şifrelenmemiş veri", diğeri "formatı bilinse dahi çözülemeyen şifreli veri"dir.
+**Okunabilirlik, şifreleme değildir:** Protobuf ikili bir serileştirme biçimidir, şifreleme değil; çerçeve yapısı belgelidir ve Wireshark'ın HTTP/2 çözümleyicisi şifresiz yakalamada gRPC çerçevelerini otomatik ayrıştırır. Bu yüzden içeriğin ilk bakışta "anlamsız bayt" görünmesi şifreli olduğunu kanıtlamaz. TLS ise (AES-GCM ile) anahtarsız çözülemeyen kayıtlar üretir: biri "biçimi bilinen ama açık veri", diğeri "biçimi bilinse de çözülemeyen veri"dir.
 
 ### 6.2 Yanlış Sertifika Reddi
 
@@ -168,11 +161,39 @@ grpc._channel._MultiThreadedRendezvous: <... RPC that terminated with:
 
 Kanıt: `results/fl_local_test_logs/client_tls_reject_test.log` / `server_tls_reject_test.log`. Sertifika doğrulaması hiçbir deneyde kapatılmamıştır; yalnızca kendi laboratuvar trafiğimiz yakalanmıştır.
 
-### 6.3 İstemci Kimlik Doğrulama Testleri
+### 6.3 İstemci kimlik doğrulama testleri ve giriş günlükleri
 
-4 pozitif (kayıtlı istemciler) + 3 negatif (kayıtsız istemci, yanlış özel anahtar, yetkisi kaldırılmış istemci) bağlantı testi yapılmıştır; tüm testler beklenen sonucu vermiştir (bkz. `results/auth_test_log.txt`).
+4 olumlu + 3 olumsuz bağlantı testi üç düzeyde yürütülmüştür: süreç içi (`scripts/test_auth.py`), gerçek TCP soketi (`scripts/test_network_auth.py`) ve gerçek `fl_server`/`fl_client` süreçleri (`scripts/test_auth_fl_clients.sh`). Hepsi beklenen sonucu vermiştir. Aynı olayların istemci çıktısı ve sunucu günlüğü:
 
-Özel anahtarlar yerel olarak `keys/` klasöründe üretilmiş, hiçbir zaman ağ üzerinden gönderilmemiş veya teslim dosyalarına eklenmemiştir; sunucu yalnızca açık anahtarları (`certs/clients/*.pem`) içeren bir kayıt (`configs/authorized_clients.json`) tutar.
+| Senaryo | İstemci çıktısı (`fl_client`) | Sunucu günlüğü |
+|---|---|---|
+| Kayıtlı istemci 1-4 (olumlu) | `[client_N] Kimlik doğrulama BAŞARILI, Flower sunucusuna bağlanılıyor...` | `AĞ-KABUL: client_N -> ALLOWED` |
+| Kayıtsız 5. istemci | `[client_5] KİMLİK DOĞRULAMA REDDEDİLDİ: UNKNOWN_CLIENT - Flower'a bağlanılmayacak.` (çıkış kodu 1) | `AĞ-RED: client_5 (127.0.0.1:45048) -> DENIED (UNKNOWN_CLIENT)` |
+| Yanlış özel anahtar | `[client_1] KİMLİK DOĞRULAMA REDDEDİLDİ: BAD_SIGNATURE ...` (çıkış kodu 1) | `AĞ-RED: client_1 (127.0.0.1:48034) -> DENIED (BAD_SIGNATURE)` |
+| Yetkisi kaldırılmış istemci | `[client_3] KİMLİK DOĞRULAMA REDDEDİLDİ: REVOKED ...` (çıkış kodu 1) | `AĞ-RED: client_3 (127.0.0.1:48050) -> DENIED (REVOKED)` |
+
+Kanıt dosyaları: `results/auth_negative_logs/` (olumsuz üç senaryo, gerçek süreçler), `results/fl_local_test_logs/auth_integration_*.log` (4 olumlu istemci çıktısı), `results/network_auth_test_log.txt` ve `results/auth_test_log.txt` (7 senaryonun tam günlüğü, `AĞ-KABUL` satırları dahil). Reddedilen istemci Flower'a hiç bağlanmaz, çünkü kimlik kapısı bağlantıdan önce çalışır. Özel anahtarlar yerel olarak `keys/` klasöründe üretilmiş, ağ üzerinden gönderilmemiş ve teslim dosyalarına eklenmemiştir; sunucu yalnızca açık anahtarları (`certs/clients/*.pem`) içeren bir kayıt (`configs/authorized_clients.json`) tutar.
+
+### 6.4 Ağ ve işletim ölçümleri
+
+Ölçüm yöntemi Bölüm 8'de açıklanmıştır. Tüm ölçümler tek makinede loopback üzerindedir (gerçek ağ gecikmesi yoktur). Veri miktarı (KiB = 1024 bayt; "yük" TCP yüküdür, "kablo" başlıklar dahil tüm çerçevelerdir; kuramsal değer model boyutu × aktarım sayısıdır):
+
+| Yakalama | Paket | Sunucu→istemci yük | İstemci→sunucu yük | Toplam kablo | Kuramsal yük (s→i / i→s) |
+|---|---:|---:|---:|---:|---:|
+| Şifresiz, 2 tur | 180 | 154,2 | 173,8 | 339,6 | 146,0 / 164,3 |
+| TLS 1.3, 2 tur | 184 | 169,3 | 181,1 | 362,2 | 146,0 / 164,3 |
+| Şifresiz, 10 tur | 477 | 766,5 | 787,2 | 1.584,4 | 730,2 / 748,4 |
+| TLS 1.3, 10 tur | 461 | 783,8 | 796,5 | 1.610,0 | 730,2 / 748,4 |
+
+Model 4.673 parametre × 4 bayt = 18,3 KiB'tır; her turda 4 istemciye gönderilir ve 4 istemciden alınır (başlangıç parametreleri bir istemciden istenir, bu yüzden i→s yönünde bir aktarım fazladır). Ölçülen yük kuramsal değerin yaklaşık %5 üzerindedir (gRPC/HTTP2/Protobuf çerçeveleme ve başlıkları), yani ölçüm ve kuram uyumludur. TLS, 10 turluk toplam kablo trafiğine yalnızca +25,6 KiB (%+1,6) ekler (sertifika zincirli el sıkışma ve kayıt başına AEAD etiketi). Her istemci 10 turda yaklaşık 197 KiB gönderir; bu, istemcinin yerel eğitim verisinin (train.csv payı ≈ 2,1 MiB) yaklaşık 11 kat altındadır ve hiçbir ham kayıt içermez.
+
+Çalışma süresi (saniye, 10 tur; E1 için 10 epoch):
+
+| E1 | E2 | E3 | E4 | E5 %30 | E5 %60 | E5 %100 | E6 %30 | E6 %60 | E6 %100 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,7 | 26,4 | 27,1 ± 2,1 | 25,0 ± 1,7 | 24,7 ± 2,2 | 19,8 ± 2,3 | 25,7 ± 6,4 | 29,5 ± 3,2 | 50,6 ± 9,8 | 53,9 ± 20,6 |
+
+Makine paylaşımlı olduğundan (başka GPU/CPU işleri ve eşzamanlı testler) süreler gürültülüdür; özellikle E6 %60/%100 koşuları eşzamanlı başka işlerle çakışmış, bu yüzden yüksek çıkmıştır. Savunmanın gerçek süre maliyetini ayırmak için aynı koşulda (TLS, %100 zehir, tohum 42-44) FedAvg ve medyan koşuları dönüşümlü olarak art arda çalıştırılmıştır: **FedAvg 18,8 ± 4,1 sn, medyan 17,3 ± 2,6 sn**; fark ölçülebilir değildir. Federe koşular, toplam işlem miktarı aynı olmasına rağmen (10 tur × 40.000 kayıt ≈ 10 epoch) merkezi eğitimden (1,7 sn) yaklaşık 10-16 kat uzun sürer; ek süre 4 istemcinin aynı CPU'yu paylaşması, serileştirme/ağ aktarımı ve her tur sonundaki merkezi değerlendirmeden gelir (bu paylar ayrı ayrı ölçülmemiştir).
 
 ## 7. Analiz Soruları
 
@@ -185,17 +206,21 @@ Sunucunun, önceden kayıtlı olmayan ya da yetkisi kaldırılmış bir tarafın
 **(iii) Yetkili istemci neden zehirleme yapabilir?**
 TLS ve kimlik doğrulaması, bağlantının taraflarını ve gizliliğini korur; istemcinin yerel diskindeki eğitim verisinin veya etiketlerinin "doğru" olduğunu doğrulamaz — çünkü bunu doğrulayabilmek için sunucunun istemcinin ham verisini görmesi gerekirdi, bu da federe öğrenmenin temel gizlilik ilkesini (ham veri paylaşılmaz) ihlal ederdi. Dolayısıyla kriptografik olarak "ben client_1'im" diyen bir taraf, kendi yerel etiketlerini dilediği gibi değiştirip bunun üzerinden meşru bir model güncellemesi üretebilir; sunucu, gelen güncellemenin "temiz" mi "zehirli" mi veriden geldiğini ayırt edemez.
 
-**Deneysel gözlem:** Sonuçlarımızda (Bölüm 5.4), tek bir istemcinin (4 istemciden 1'i, eşit ağırlıklı FedAvg altında) %100 oranında etiket çevirmesi bile Attack Recall'u yalnızca 0.0013 düşürmüştür. Bunun nedeni, FedAvg'nin istemci güncellemelerini örnek sayısına göre ağırlıklı ortalamasını alması ve IID senaryomuzda 4 istemcinin eşit veri miktarına (10.000'er kayıt) sahip olmasıdır: 3 dürüst istemcinin doğru yönde ürettiği gradyan sinyali, tek bir zehirli istemcinin güncellemesini büyük ölçüde "sulandırmaktadır". Bu, saldırının prensipte mümkün olmadığı anlamına gelmez — istemci sayısı azaldıkça, kötü niyetli istemci oranı arttıkça veya zehirli istemcinin veri payı büyüdükçe etkinin daha belirgin olması beklenir.
+**Deneysel gözlem:** Sonuçlarımızda (Bölüm 5.4), tek bir istemcinin (4 istemciden 1'i, eşit ağırlıklı FedAvg altında) %100 oranında etiket çevirmesi bile Attack Recall'u yalnızca 0.0013 düşürmüştür (kaçırılan saldırı 46,0 → 49,3 / 2.500). Düşüş küçük ama rastlantısal değildir: tohum değişkenliğini aşar ve orana göre sıralıdır (Bölüm 5.4, Şekil 2). Bunun nedeni, FedAvg'nin istemci güncellemelerini örnek sayısına göre ağırlıklı ortalamasını alması ve IID senaryomuzda 4 istemcinin eşit veri miktarına (10.000'er kayıt) sahip olmasıdır: 3 dürüst istemcinin doğru yönde ürettiği gradyan sinyali, tek bir zehirli istemcinin güncellemesini büyük ölçüde "sulandırmaktadır". Bu, saldırının prensipte mümkün olmadığı anlamına gelmez — istemci sayısı azaldıkça, kötü niyetli istemci oranı arttıkça veya zehirli istemcinin veri payı büyüdükçe etkinin daha belirgin olması beklenir.
 
 **(iv) Non-IID dağılımının etkisi nedir?**
 Föyde önerilen oranlarla (istemci başına %20/%40/%60/%80 normal) kurduğumuz Non-IID senaryoda (E4), IID senaryoya (E3) kıyasla test metriklerinde pratikte fark gözlemlenmemiştir (Attack Recall her ikisinde de 0.9816). Bunun olası nedeni, kullanılan 39 özelliğin Normal/Saldırı sınıflarını görece net ayırması ve yalnızca 10 federe turun (her istemci için 1 yerel epoch) FedAvg'nin farklı sınıf oranlarındaki istemci güncellemelerini dengelemeye yetmesidir. Daha az ayrışabilir bir veri setinde veya daha az federe turda Non-IID etkisinin daha belirgin ortaya çıkması beklenebilir; bu, elde ettiğimiz veri setine özgü bir gözlemdir ve genel bir sonuç olarak genellenmemelidir.
 
 **(v) Savunmanın faydası ve sınırları nelerdir?**
-Coordinate-wise medyan (E6), her oranda Attack Recall'u temiz modelin (E3) seviyesine (0.9816) tam olarak geri getirmiş ve temiz veride (poisoning yokken) FedAvg'ye kıyasla ek bir performans kaybına yol açmamıştır (E6 sonuçları E3/E4 ile pratik olarak örtüşmektedir). **Sınırları:** (a) Bizim senaryomuzda zaten FedAvg'nin kendisi 1/4 zehirli istemciye karşı büyük ölçüde dayanıklıydı, dolayısıyla medyanın "kazandırdığı" mutlak iyileşme küçüktür — medyanın asıl faydası, zehirli istemci oranının veya etkisinin arttığı (örn. daha fazla kötü niyetli istemci, ya da zehirli istemcinin ağırlığının eşit olmadığı) senaryolarda daha belirgin olacaktır. (b) Medyan, istemci sayısı arttıkça ve zehirli istemci oranı %50'nin altında kaldıkça etkilidir; zehirli istemcilerin çoğunluğu oluşturduğu durumlarda (bu çalışmanın kapsamı dışında) medyan da yanıltılabilir. (c) Medyan, FedAvg'nin aksine istemcilerin veri miktarını ağırlıklandırmaya dahil etmez; bu, gerçekte farklı veri miktarına sahip dürüst istemcilerin katkısının göreli olarak az da olsa çarpıtılmasına yol açabilir.
+Coordinate-wise medyan (E6), her oranda Attack Recall'u temiz modelin (E3) seviyesine (0.9816) tam olarak geri getirmiş ve temiz veride (poisoning yokken) FedAvg'ye kıyasla ek bir performans kaybına yol açmamıştır (E6 sonuçları E3/E4 ile pratik olarak örtüşmektedir). Süre maliyeti de ölçülebilir değildir: kontrollü ölçümde FedAvg 18,8 ± 4,1 sn, medyan 17,3 ± 2,6 sn (Bölüm 6.4); medyan yalnızca 4.673 sayı üzerinde sütun bazlı sıralama yaptığı için ihmal edilebilir. **Sınırları:** (a) Bizim senaryomuzda zaten FedAvg'nin kendisi 1/4 zehirli istemciye karşı büyük ölçüde dayanıklıydı, dolayısıyla medyanın "kazandırdığı" mutlak iyileşme küçüktür — medyanın asıl faydası, zehirli istemci oranının veya etkisinin arttığı (örn. daha fazla kötü niyetli istemci, ya da zehirli istemcinin ağırlığının eşit olmadığı) senaryolarda daha belirgin olacaktır. (b) Medyan, istemci sayısı arttıkça ve zehirli istemci oranı %50'nin altında kaldıkça etkilidir; zehirli istemcilerin çoğunluğu oluşturduğu durumlarda (bu çalışmanın kapsamı dışında) medyan da yanıltılabilir. (c) Medyan, FedAvg'nin aksine istemcilerin veri miktarını ağırlıklandırmaya dahil etmez; bu, gerçekte farklı veri miktarına sahip dürüst istemcilerin katkısının göreli olarak az da olsa çarpıtılmasına yol açabilir.
 
 ## 8. Ölçüm Yöntemi
 
-Model performansı, her deneyde sunucu tarafında (merkezi) `val.csv` (her tur) ve `test.csv` (son tur) üzerinde hesaplanmıştır; istemcilerin kendi yerel değerlendirmeleri resmi sonuç olarak kullanılmamıştır. Ağ/işletim ölçümleri (paket yakalama, bağlantı reddi logları) ilgili script'lerin çıktısından alınmıştır (bkz. `results/` klasörü).
+**Model performansı:** Her deneyde sunucu tarafında (merkezi) `val.csv` (her tur) ve `test.csv` (son tur) üzerinde, tek bir `evaluate_classification` fonksiyonuyla (Accuracy, Precision, Attack Recall = TP/(TP+FN), F1, FPR = FP/(FP+TN), karışıklık matrisi) hesaplanmıştır; istemcilerin yerel değerlendirmeleri resmi sonuç değildir. E3-E6 tohum 42, 43, 44 ile çalıştırılmış, tablolarda ortalama ve standart sapma (`np.std`, ddof=0) verilmiştir; karışıklık matrisleri tohumların ortalama sayımıdır. Tur eğrileri, sunucunun her tur yazdığı `[ROUND n] val:` günlük satırlarından çıkarılmıştır.
+
+**Ağ ölçümleri:** Paket yakalama `tshark -i lo -f "tcp port <port>"` ile loopback'te yapılmıştır. Veri miktarı, `tshark -T fields -e tcp.srcport -e tcp.dstport -e frame.len -e tcp.len` çıktısındaki bayt değerlerinin sunucu portuna göre yön bazında toplanmasıyla bulunmuştur (`scripts/measure_network.py`); kuramsal değer model parametre sayısı × 4 bayt (float32) × aktarım sayısıdır. Tam federe koşu uzunluğu için 10 turluk, kanıt amaçlı 2 turluk kayıtlar alınmıştır (föy paket kanıtı için tek doğrulanmış koşuyu yeterli sayar). Giriş günlükleri, sunucunun ve istemcinin kendi çıktılarından alınmıştır (Bölüm 6.3).
+
+**Çalışma süresi:** Federe koşularda Flower'ın sunucu özeti (`Run finished 10 round(s) in X s`, süreç başlatma hariç, her tur sonundaki merkezi değerlendirme dahil); E1'de eğitim döngüsünün `time.time()` farkıdır. Makine paylaşımlı olduğundan süreler gürültülüdür; savunma maliyeti için dönüşümlü, art arda kontrollü bir ölçüm ayrıca yapılmıştır. Ölçümler tek makine/loopback ile sınırlıdır; gerçek ağda gecikme ve bant genişliği farklı olacaktır.
 
 ## 9. Tartışma: Gerçek Federe Kurulumda Ölçekleme Parametreleri
 

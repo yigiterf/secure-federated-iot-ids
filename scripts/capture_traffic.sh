@@ -7,6 +7,7 @@
 set -euo pipefail
 
 MODE="${1:?Kullanım: $0 plaintext|tls}"
+ROUNDS="${ROUNDS:-2}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT_DIR"
 PY="$ROOT_DIR/.venv/bin/python"
@@ -17,13 +18,13 @@ mkdir -p captures
 if [[ "$MODE" == "plaintext" ]]; then
   ADDRESS="127.0.0.1:8089"
   PORT=8089
-  PCAP="captures/plaintext_capture.pcapng"
+  PCAP="captures/plaintext_capture.pcapng"; [[ "$ROUNDS" != "2" ]] && PCAP="captures/plaintext_${ROUNDS}rounds.pcapng"
   SERVER_EXTRA=()
   CLIENT_EXTRA=()
 elif [[ "$MODE" == "tls" ]]; then
   ADDRESS="127.0.0.1:8449"
   PORT=8449
-  PCAP="captures/tls_capture.pcapng"
+  PCAP="captures/tls_capture.pcapng"; [[ "$ROUNDS" != "2" ]] && PCAP="captures/tls_${ROUNDS}rounds.pcapng"
   SERVER_EXTRA=(--ca-cert certs/ca.pem --server-cert certs/server.pem --server-key certs/server.key)
   CLIENT_EXTRA=(--ca-cert certs/ca.pem)
 else
@@ -36,8 +37,8 @@ sg wireshark -c "tshark -i lo -f 'tcp port $PORT' -w '$PCAP' -q" &
 TSHARK_PID=$!
 sleep 2
 
-echo "[2/4] Sunucu başlatılıyor (num-rounds=2, yakalama için hızlı test)..."
-"$PY" -m src.fl_server --server-address "$ADDRESS" --num-rounds 2 --num-clients 4 "${SERVER_EXTRA[@]}" \
+echo "[2/4] Sunucu başlatılıyor (num-rounds=$ROUNDS)..."
+"$PY" -m src.fl_server --server-address "$ADDRESS" --num-rounds "$ROUNDS" --num-clients 4 "${SERVER_EXTRA[@]}" \
   > "/tmp/capture_${MODE}_server.log" 2>&1 &
 SERVER_PID=$!
 sleep 2

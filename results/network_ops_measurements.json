@@ -1,0 +1,106 @@
+{
+  "model_params": 4673,
+  "model_bytes_float32": 18692,
+  "theory_payload_bytes": {
+    "2": {
+      "s2c": 149536,
+      "c2s": 168228
+    },
+    "10": {
+      "s2c": 747680,
+      "c2s": 766372
+    }
+  },
+  "captures": {
+    "Şifresiz, 2 tur (kanıt)": {
+      "packets": 180,
+      "c2s_wire": 184264,
+      "c2s_payload": 177998,
+      "s2c_wire": 163496,
+      "s2c_payload": 157854,
+      "rounds": 2
+    },
+    "TLS 1.3, 2 tur (kanıt)": {
+      "packets": 184,
+      "c2s_wire": 192052,
+      "c2s_payload": 185402,
+      "s2c_wire": 178856,
+      "s2c_payload": 173346,
+      "rounds": 2
+    },
+    "Şifresiz, 10 tur": {
+      "packets": 477,
+      "c2s_wire": 823434,
+      "c2s_payload": 806092,
+      "s2c_wire": 799008,
+      "s2c_payload": 784852,
+      "rounds": 10
+    },
+    "TLS 1.3, 10 tur": {
+      "packets": 461,
+      "c2s_wire": 832856,
+      "c2s_payload": 815610,
+      "s2c_wire": 815794,
+      "s2c_payload": 802562,
+      "rounds": 10
+    }
+  },
+  "runtime_seconds": {
+    "E2_plaintext_iid": {
+      "n": 1,
+      "mean": 26.35,
+      "std": 0.0
+    },
+    "E3_iid_tls": {
+      "n": 3,
+      "mean": 27.133333333333336,
+      "std": 2.066258024115629
+    },
+    "E4_noniid_tls": {
+      "n": 3,
+      "mean": 25.046666666666667,
+      "std": 1.7267374502865873
+    },
+    "E5_poison100": {
+      "n": 3,
+      "mean": 25.650000000000002,
+      "std": 6.399286418552202
+    },
+    "E5_poison30": {
+      "n": 3,
+      "mean": 24.74666666666667,
+      "std": 2.1729600906495166
+    },
+    "E5_poison60": {
+      "n": 3,
+      "mean": 19.813333333333333,
+      "std": 2.2754682057887683
+    },
+    "E6_defense_poison100": {
+      "n": 3,
+      "mean": 53.88666666666666,
+      "std": 20.619263377294114
+    },
+    "E6_defense_poison30": {
+      "n": 3,
+      "mean": 29.483333333333334,
+      "std": 3.166505259044355
+    },
+    "E6_defense_poison60": {
+      "n": 3,
+      "mean": 50.57333333333333,
+      "std": 9.822220839617804
+    },
+    "TIMING_fedavg": {
+      "n": 3,
+      "mean": 18.81,
+      "std": 4.143138906674503
+    },
+    "TIMING_median": {
+      "n": 3,
+      "mean": 17.33666666666667,
+      "std": 2.625900903605381
+    }
+  },
+  "e1_train_seconds": 1.7065916061401367
+}

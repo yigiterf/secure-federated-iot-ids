@@ -2,7 +2,7 @@
 
 This project is split between 3 people into **logically self-contained** parts, following the assignment's own stage structure (A, B/C, C2, D, E). Everyone studies their own part in depth, but since the oral defense may touch on the overall flow too, there is a shared foundation everyone reads first.
 
-**Workload balance (measured by actual lines of code, via `wc -l`):** Person 1 — 550 lines, Person 2 — 618 lines, Person 3 — 514 lines (out of 1682 total, at most ~17% difference). In the first draft of this split, Person 3 (the federated system + attack/defense + the *entire* experiment orchestration) carried almost 3x Person 1's load; `aggregate_results.py`, `make_plots.py`, and `build_report_pdf.py` (results analysis/reporting — closer to Person 1's "data" theme) were moved from Person 3 to Person 1 to balance it out.
+**Workload balance (measured by actual lines of code, via `wc -l`):** Person 1 — 633 lines, Person 2 — 679 lines, Person 3 — 640 lines (out of 1952 total, at most ~7% difference; re-measured after the scripts added while completing the report's missing outputs). In the first draft of this split, Person 3 (the federated system + attack/defense + the *entire* experiment orchestration) carried almost 3x Person 1's load; `aggregate_results.py`, `make_plots.py`, and `build_report_pdf.py` (results analysis/reporting — closer to Person 1's "data" theme) were moved from Person 3 to Person 1 to balance it out.
 
 ## Shared foundation (everyone reads this first)
 
@@ -28,7 +28,7 @@ Once you've read these, move to your own section below.
 | `src/metrics.py` | Accuracy/Precision/Attack Recall/F1/FPR computation |
 | `src/centralized_train.py` | Stage A: centralized (single-machine) training — the E1 experiment's code |
 | `scripts/aggregate_results.py` | Collects the 25 experiment result JSONs into a mean±std summary table |
-| `scripts/make_plots.py` | Generates figures from the log files |
+| `scripts/make_plots.py` | Generates figures from logs and result files (including per-experiment confusion matrices and learning curves) |
 | `scripts/build_report_pdf.py` | Converts the Markdown report into a PDF |
 | `data/FL_TLS_Ortak_Veri_v1/` | The real dataset package the instructor provided (README, official config, train/val/test CSVs) |
 
@@ -65,7 +65,8 @@ python scripts/make_plots.py
 | `scripts/test_auth.py` | 4 positive + 3 negative authentication tests (in-process) |
 | `scripts/test_network_auth.py` | Same tests, over a real TCP socket |
 | `scripts/test_tls_rejection.sh` | Proves a connection with the wrong certificate gets rejected |
-| `scripts/capture_traffic.sh` | Captures plaintext vs TLS traffic with Wireshark/tshark |
+| `scripts/capture_traffic.sh` | Captures plaintext vs TLS traffic with Wireshark/tshark (`ROUNDS=10` for full-length runs) |
+| `scripts/test_auth_fl_clients.sh` | Runs the 3 negative auth scenarios with real `fl_server`/`fl_client` processes, producing client output + server logs |
 
 ### Concepts you need to know
 Encryption / the TLS handshake, certificates and Certificate Authorities (CA), self-signed certificates, Ed25519 signing, challenge-response authentication, the difference between gRPC/HTTP2/Protobuf's "structural readability" and actual encryption, Wireshark/tshark packet analysis.
@@ -84,7 +85,9 @@ Encryption / the TLS handshake, certificates and Certificate Authorities (CA), s
 python scripts/test_auth.py
 python scripts/test_network_auth.py
 ./scripts/test_tls_rejection.sh
+./scripts/test_auth_fl_clients.sh
 ./scripts/capture_traffic.sh tls
+ROUNDS=10 ./scripts/capture_traffic.sh tls   # for data-volume measurement
 ```
 
 ---
@@ -102,6 +105,7 @@ python scripts/test_network_auth.py
 | `src/poisoning.py` | Label-flipping attack |
 | `src/defense.py` | FedAvg and coordinate-wise median aggregation |
 | `scripts/run_experiment.py` | Orchestrator that runs the full E2-E6 experiment matrix (25 runs) |
+| `scripts/measure_network.py` | Network/operational measurements: sent/received data volume from the pcaps, run time from the logs, comparison with the theoretical model size |
 | `results/` | All experiment outputs (result JSONs, logs) |
 
 ### Concepts you need to know
@@ -112,11 +116,13 @@ One federated round (fit → aggregate_fit → evaluate_fn loop), FedAvg vs coor
 - Why poisoning (1 of 4 clients, even at a 100% flip rate) ends up having a very small effect (3 honest clients dominate the average/median).
 - How the median defense differs from FedAvg and why it's more robust.
 - How the 25 experiments (`run_experiment.py matrix`) are run automatically as separate processes (turning those result JSONs into tables/figures is Person 1's job — but you're the one producing them).
+- The network/operational measurements: ≈770-790 KiB payload per direction over 10 rounds (within ~5% of the theoretical 4,673 params × 4 bytes = 18.3 KiB × number of transfers), TLS adds +1.6% to total traffic, FedAvg ≈ median run time (18.8 vs 17.3 s).
 
 ### Commands you can demo live
 ```bash
 ./scripts/test_fl_local.sh --tls
 python scripts/run_experiment.py run --name demo --distribution iid --tls --seed 42
+python scripts/measure_network.py
 ```
 
 ---

@@ -1,0 +1,24 @@
+[93mWARNING [0m:   DEPRECATED FEATURE: flwr.server.start_server() is deprecated.
+	Instead, use the `flower-superlink` CLI command to start a SuperLink as shown below:
+
+		$ flower-superlink --insecure
+
+	To view usage and all available options, run:
+
+		$ flower-superlink --help
+
+	Using `start_server()` is deprecated.
+
+            This is a deprecated feature. It will be removed
+            entirely in future versions of Flower.
+        
+[92mINFO [0m:      Starting Flower server, config: num_rounds=10, no round_timeout
+[92mINFO [0m:      Flower ECE: gRPC server running (10 rounds), SSL is disabled
+[92mINFO [0m:      [INIT]
+[92mINFO [0m:      Requesting initial parameters from one random client
+RED: client_5 kayıtlı istemciler listesinde yok (UNKNOWN_CLIENT)
+AĞ-RED: client_5 (127.0.0.1:45048) -> DENIED (UNKNOWN_CLIENT)
+RED: client_1 için imza doğrulanamadı (BAD_SIGNATURE)
+AĞ-RED: client_1 (127.0.0.1:48034) -> DENIED (BAD_SIGNATURE)
+[92mINFO [0m:      Flower server terminated gracefully.
+İstemci kimlik doğrulama kapısı açık: 127.0.0.1:8398
