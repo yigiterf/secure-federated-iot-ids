@@ -1,6 +1,8 @@
 # Görev Paylaşımı — 3 Kişilik Grup Çalışması
 
-Bu proje 3 kişi arasında, ödevin kendi aşama yapısına (A, B/C, C2, D, E) sadık kalarak, **eşit büyüklükte ve mantıksal olarak bütün** 3 parçaya bölündü. Herkes kendi parçasını derinlemesine öğrenecek, ama sözlü savunmada "genel akışı" da bilmesi gerektiği için önce ortak bir temel okuma var.
+Bu proje 3 kişi arasında, ödevin kendi aşama yapısına (A, B/C, C2, D, E) sadık kalarak, **mantıksal olarak bütün** 3 parçaya bölündü. Herkes kendi parçasını derinlemesine öğrenecek, ama sözlü savunmada "genel akışı" da bilmesi gerektiği için önce ortak bir temel okuma var.
+
+**Yük dengesi (gerçek kod satırı sayısına göre, `wc -l` ile ölçüldü):** Kişi 1 — 550 satır, Kişi 2 — 618 satır, Kişi 3 — 514 satır (toplam 1682 satır arasında en fazla ~%17 fark). İlk bölüşümde Kişi 3 (federe sistem + saldırı/savunma + TÜM deney orkestrasyonu) Kişi 1'in neredeyse 3 katı yük taşıyordu; `aggregate_results.py`, `make_plots.py` ve `build_report_pdf.py` (sonuç analizi/raporlama — "veri" temasına Kişi 1'in işine daha yakın) Kişi 3'ten Kişi 1'e taşınarak dengelendi.
 
 ## Herkesin önce okuması gereken (ortak temel)
 
@@ -13,9 +15,9 @@ Bunları okuduktan sonra, aşağıdaki kendi bölümünüze geçin.
 
 ---
 
-## 👤 Kişi 1 — Veri ve Merkezi Model (Aşama A)
+## 👤 Kişi 1 — Veri, Merkezi Model ve Sonuç Analizi (Aşama A + raporlama)
 
-**Ne öğreneceksin:** Veri setinin nereden geldiğini, nasıl hazırlandığını/bölündüğünü ve "federe olmayan" referans modelin (E1) nasıl eğitildiğini.
+**Ne öğreneceksin:** Veri setinin nereden geldiğini, nasıl hazırlandığını/bölündüğünü, "federe olmayan" referans modelin (E1) nasıl eğitildiğini, ve 25 deneyin ham sonuçlarının nasıl tabloya/grafiğe/PDF'e dönüştürüldüğünü.
 
 ### Sorumlu olduğun dosyalar
 | Dosya | Ne işe yarıyor |
@@ -24,25 +26,32 @@ Bunları okuduktan sonra, aşağıdaki kendi bölümünüze geçin.
 | `src/data_prep.py` | Veri yükleme, bütünlük doğrulama, ölçekleme, istemcilere bölme (IID/Non-IID) |
 | `src/metrics.py` | Accuracy/Precision/Attack Recall/F1/FPR hesaplama |
 | `src/centralized_train.py` | Aşama A: merkezi (tek bilgisayarda) eğitim — E1 deneyinin kodu |
+| `scripts/aggregate_results.py` | 25 deney sonucunu (JSON) toplayıp ortalama±std tablosu üreten script |
+| `scripts/make_plots.py` | Log dosyalarından grafik üreten script |
+| `scripts/build_report_pdf.py` | Raporu Markdown'dan PDF'e çeviren script |
 | `data/FL_TLS_Ortak_Veri_v1/` | Hocanın verdiği gerçek veri paketi (README, ortak_yapilandirma.json, train/val/test.csv) |
 
 ### İlgili notlar
 - [`03_asama_a_implementasyon.md`](03_asama_a_implementasyon.md)
 - [`05_gercek_veri_ve_deneyler.md`](05_gercek_veri_ve_deneyler.md) (özellikle veri/bölme kısmı)
-- `10_sifirdan_ogrenme_rehberi.md` içindeki **Durak 2** ve **Durak 3**
+- [`06_deney_sonuclari_ve_rapor.md`](06_deney_sonuclari_ve_rapor.md) (özellikle toplama/grafik/PDF kısmı)
+- `10_sifirdan_ogrenme_rehberi.md` içindeki **Durak 2**, **Durak 3** ve **Durak 7**'nin ilk yarısı
 
 ### Öğrenmen gereken kavramlar
-CSV formatı, train/val/test ayrımı, z-skor ölçekleme (ve neden yeniden hesaplanmadığı), ağırlık (weight) kavramı, epoch/batch/loss/optimizer, Adam, BCEWithLogitsLoss, Accuracy/Precision/Recall/F1/FPR'ın ne anlama geldiği, karışıklık matrisi, IID vs Non-IID bölme.
+CSV formatı, train/val/test ayrımı, z-skor ölçekleme (ve neden yeniden hesaplanmadığı), ağırlık (weight) kavramı, epoch/batch/loss/optimizer, Adam, BCEWithLogitsLoss, Accuracy/Precision/Recall/F1/FPR'ın ne anlama geldiği, karışıklık matrisi, IID vs Non-IID bölme, ortalama±standart sapma ile tekrarlanabilirlik, regex ile log ayrıştırma mantığı.
 
 ### Sözlü savunmada anlatabilmen gerekenler
 - Veri setinin kaynağı (CICIoT2023) ve hocanın verdiği ortak örneklemin yapısı (50.000 kayıt, %80/10/10 bölme).
 - `partition_iid`/`partition_non_iid` fonksiyonlarının tam olarak ne yaptığı ve neden çakışmasız/tam kullanım garantisi olduğu.
 - E1'in (merkezi model) neden var olduğu — diğer tüm federe deneylerin karşılaştırıldığı referans noktası budur.
 - E1 sonucu: Accuracy 0.9902, Attack Recall 0.9820, FPR 0.0016.
+- 25 deneyin farklı tohumlarının (`_seed42/43/44`) nasıl gruplanıp ortalama±std'ye dönüştürüldüğü, grafiklerin hangi veriden (log satırlarından) üretildiği.
 
-### Canlı gösterebileceğin komut
+### Canlı gösterebileceğin komutlar
 ```bash
 python -m src.centralized_train
+python scripts/aggregate_results.py
+python scripts/make_plots.py
 ```
 
 ---
@@ -93,7 +102,7 @@ python scripts/test_network_auth.py
 
 ## 👤 Kişi 3 — Federe Sistem, Saldırı/Savunma ve Deneyler (Aşama B, D, E)
 
-**Ne öğreneceksin:** 1 sunucu + 4 istemcinin gerçekte nasıl bir araya geldiğini, bir istemcinin modeli nasıl zehirleyebildiğini, buna karşı savunmanın nasıl çalıştığını ve tüm deney matrisinin nasıl otomatik çalıştırılıp raporlandığını.
+**Ne öğreneceksin:** 1 sunucu + 4 istemcinin gerçekte nasıl bir araya geldiğini, bir istemcinin modeli nasıl zehirleyebildiğini, buna karşı savunmanın nasıl çalıştığını ve tüm deney matrisinin nasıl otomatik çalıştırıldığını.
 
 ### Sorumlu olduğun dosyalar
 | Dosya | Ne işe yarıyor |
@@ -104,16 +113,12 @@ python scripts/test_network_auth.py
 | `src/poisoning.py` | Etiket çevirme (label flipping) saldırısı |
 | `src/defense.py` | FedAvg ve coordinate-wise medyan toplulaştırma |
 | `scripts/run_experiment.py` | E2-E6 deney matrisini (25 koşu) otomatik çalıştıran orkestratör |
-| `scripts/aggregate_results.py` | Sonuçları toplayıp ortalama±std tablosu üreten script |
-| `scripts/make_plots.py` | Log dosyalarından grafik üreten script |
-| `scripts/build_report_pdf.py` | Raporu PDF'e çeviren script |
-| `results/`, `report/` | Tüm deney çıktıları ve nihai rapor |
+| `results/` | Tüm deney çıktıları (JSON sonuçlar, loglar) |
 
 ### İlgili notlar
 - [`02_asama_d_e_implementasyon.md`](02_asama_d_e_implementasyon.md)
 - [`04_asama_b_c_implementasyon.md`](04_asama_b_c_implementasyon.md) (Flower kısmı)
-- [`06_deney_sonuclari_ve_rapor.md`](06_deney_sonuclari_ve_rapor.md)
-- `10_sifirdan_ogrenme_rehberi.md` içindeki **Durak 5, 6, 7**
+- `10_sifirdan_ogrenme_rehberi.md` içindeki **Durak 5** ve **Durak 6**
 
 ### Öğrenmen gereken kavramlar
 Federe öğrenme turu (fit → aggregate_fit → evaluate_fn döngüsü), FedAvg vs coordinate-wise medyan, label flipping saldırısı ve neden "sulandığı" (dilution), merkezi (sunucu-taraflı) değerlendirmenin neden şart olduğu, ayrı süreç (subprocess) kavramı, ortalama±std ile tekrarlanabilirlik.
@@ -122,15 +127,12 @@ Federe öğrenme turu (fit → aggregate_fit → evaluate_fn döngüsü), FedAvg
 - Bir federe turun tam akışı: sunucu "eğit" der → istemciler 1 epoch eğitir → ağırlıklar toplanır (FedAvg/medyan) → sunucu `val.csv` ile puanlar.
 - Neden zehirlemenin (4 istemciden 1'i, %100 oranında bile) etkisinin çok küçük kaldığı (3 dürüst istemcinin ortalamayı/medyanı baskılaması).
 - Medyan savunmasının FedAvg'den farkı ve neden daha dayanıklı olduğu.
-- 25 deneyin (`run_experiment.py matrix`) nasıl otomatik, ayrı süreçler olarak çalıştırıldığı.
-- Nihai sonuç tablosu ve grafiklerin nasıl üretildiği.
+- 25 deneyin (`run_experiment.py matrix`) nasıl otomatik, ayrı süreçler olarak çalıştırıldığı (sonuçların tabloya/grafiğe dönüştürülmesi Kişi 1'in işi — ama sonuç JSON'larının nereden geldiğini sen üretiyorsun).
 
 ### Canlı gösterebileceğin komutlar
 ```bash
 ./scripts/test_fl_local.sh --tls
 python scripts/run_experiment.py run --name demo --distribution iid --tls --seed 42
-python scripts/aggregate_results.py
-python scripts/make_plots.py
 ```
 
 ---

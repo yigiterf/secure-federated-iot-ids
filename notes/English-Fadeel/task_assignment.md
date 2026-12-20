@@ -1,6 +1,8 @@
 # Task Assignment — 3-Person Group Work
 
-This project is split between 3 people into **equal-sized, logically self-contained** parts, following the assignment's own stage structure (A, B/C, C2, D, E). Everyone studies their own part in depth, but since the oral defense may touch on the overall flow too, there is a shared foundation everyone reads first.
+This project is split between 3 people into **logically self-contained** parts, following the assignment's own stage structure (A, B/C, C2, D, E). Everyone studies their own part in depth, but since the oral defense may touch on the overall flow too, there is a shared foundation everyone reads first.
+
+**Workload balance (measured by actual lines of code, via `wc -l`):** Person 1 — 550 lines, Person 2 — 618 lines, Person 3 — 514 lines (out of 1682 total, at most ~17% difference). In the first draft of this split, Person 3 (the federated system + attack/defense + the *entire* experiment orchestration) carried almost 3x Person 1's load; `aggregate_results.py`, `make_plots.py`, and `build_report_pdf.py` (results analysis/reporting — closer to Person 1's "data" theme) were moved from Person 3 to Person 1 to balance it out.
 
 ## Shared foundation (everyone reads this first)
 
@@ -14,9 +16,9 @@ Once you've read these, move to your own section below.
 
 ---
 
-## 👤 Person 1 — Data and the Centralized Model (Stage A)
+## 👤 Person 1 — Data, the Centralized Model, and Results Analysis (Stage A + reporting)
 
-**What you'll learn:** Where the dataset comes from, how it's prepared/split, and how the "non-federated" baseline model (E1) is trained.
+**What you'll learn:** Where the dataset comes from, how it's prepared/split, how the "non-federated" baseline model (E1) is trained, and how the raw results from all 25 experiments get turned into tables, figures, and a PDF.
 
 ### Files you own
 | File | What it does |
@@ -25,6 +27,9 @@ Once you've read these, move to your own section below.
 | `src/data_prep.py` | Data loading, integrity check, scaling, client partitioning (IID/Non-IID) |
 | `src/metrics.py` | Accuracy/Precision/Attack Recall/F1/FPR computation |
 | `src/centralized_train.py` | Stage A: centralized (single-machine) training — the E1 experiment's code |
+| `scripts/aggregate_results.py` | Collects the 25 experiment result JSONs into a mean±std summary table |
+| `scripts/make_plots.py` | Generates figures from the log files |
+| `scripts/build_report_pdf.py` | Converts the Markdown report into a PDF |
 | `data/FL_TLS_Ortak_Veri_v1/` | The real dataset package the instructor provided (README, official config, train/val/test CSVs) |
 
 ### Concepts you need to know
@@ -36,9 +41,11 @@ CSV format, train/val/test split, z-score scaling (and why it's not recomputed),
 - Why E1 (the centralized model) exists at all — it's the baseline every federated experiment is compared against.
 - The E1 result: Accuracy 0.9902, Attack Recall 0.9820, FPR 0.0016.
 
-### Command you can demo live
+### Commands you can demo live
 ```bash
 python -m src.centralized_train
+python scripts/aggregate_results.py
+python scripts/make_plots.py
 ```
 
 ---
@@ -95,10 +102,7 @@ python scripts/test_network_auth.py
 | `src/poisoning.py` | Label-flipping attack |
 | `src/defense.py` | FedAvg and coordinate-wise median aggregation |
 | `scripts/run_experiment.py` | Orchestrator that runs the full E2-E6 experiment matrix (25 runs) |
-| `scripts/aggregate_results.py` | Collects results into a mean±std summary table |
-| `scripts/make_plots.py` | Generates figures from the log files |
-| `scripts/build_report_pdf.py` | Converts the report to PDF |
-| `results/`, `report/` | All experiment outputs and the final report |
+| `results/` | All experiment outputs (result JSONs, logs) |
 
 ### Concepts you need to know
 One federated round (fit → aggregate_fit → evaluate_fn loop), FedAvg vs coordinate-wise median, the label-flipping attack and why its effect gets "diluted", why centralized (server-side) evaluation is required, the idea of a separate OS process (subprocess), reproducibility via mean±std over multiple seeds.
@@ -107,15 +111,12 @@ One federated round (fit → aggregate_fit → evaluate_fn loop), FedAvg vs coor
 - The full lifecycle of one federated round: server says "train" → clients train 1 local epoch → weights are aggregated (FedAvg/median) → server scores the result on `val.csv`.
 - Why poisoning (1 of 4 clients, even at a 100% flip rate) ends up having a very small effect (3 honest clients dominate the average/median).
 - How the median defense differs from FedAvg and why it's more robust.
-- How the 25 experiments (`run_experiment.py matrix`) are run automatically as separate processes.
-- How the final result tables and figures are produced.
+- How the 25 experiments (`run_experiment.py matrix`) are run automatically as separate processes (turning those result JSONs into tables/figures is Person 1's job — but you're the one producing them).
 
 ### Commands you can demo live
 ```bash
 ./scripts/test_fl_local.sh --tls
 python scripts/run_experiment.py run --name demo --distribution iid --tls --seed 42
-python scripts/aggregate_results.py
-python scripts/make_plots.py
 ```
 
 ---
