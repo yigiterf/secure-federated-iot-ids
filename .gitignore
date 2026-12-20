@@ -1,9 +1,6 @@
 # Ödev belgesinin kendisi - GitHub'a kesinlikle yüklenmeyecek
 Odev.odt
 
-# Kişisel çalışma notları / öğrenme amaçlı açıklamalar - teslim/repoya dahil değil
-notes/
-
 # Gizli anahtarlar - asla paylaşılmayacak (ca.key, server.key, istemci özel anahtarları)
 *.key
 keys/
